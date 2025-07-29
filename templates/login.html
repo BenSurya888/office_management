@@ -1,0 +1,132 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login | Rurb</title>
+  <link rel="shortcut icon" href="{% static 'logo/favicon.ico' %}" type="image/x-icon">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Orbitron', sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .background-shapes div {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.15;
+      filter: blur(60px);
+      animation: pulse 10s infinite alternate ease-in-out;
+    }
+
+    .shape1 { width: 300px; height: 300px; background: #00f2fe; top: 10%; left: 15%; animation-delay: 0s; }
+    .shape2 { width: 250px; height: 250px; background: #7efff5; top: 70%; left: 5%; animation-delay: 3s; }
+    .shape3 { width: 280px; height: 280px; background: #f4c4f3; top: 40%; left: 80%; animation-delay: 6s; }
+
+    @keyframes pulse {
+      0% { transform: scale(1) translateY(0); }
+      100% { transform: scale(1.1) translateY(-20px); }
+    }
+
+    .login-box {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      z-index: 10;
+      text-align: center;
+      width: 400px;
+      border: 2px solid rgba(52, 152, 219, 0.5);
+      box-shadow: 0 0 20px rgba(52, 152, 219, 0.4), 0 0 40px rgba(52, 152, 219, 0.3);
+    }
+
+    .login-box img {
+      width: 150px;
+      margin-bottom: 20px;
+      animation: floatLogo 3s infinite ease-in-out;
+    }
+
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    h2 {
+      color: #fff;
+      margin-bottom: 20px;
+      font-size: 28px;
+      letter-spacing: 2px;
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 12px 20px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    input[type="text"]:focus, input[type="password"]:focus {
+      background: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 0 10px #00f2fe;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(to right, #00f2fe, #4facfe);
+      color: #000;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: linear-gradient(to right, #43e97b, #38f9d7);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="background-shapes">
+    <div class="shape1"></div>
+    <div class="shape2"></div>
+    <div class="shape3"></div>
+  </div>
+
+  <form method="post" class="login-box">
+    {% csrf_token %}
+    <!-- Logo -->
+    <img src="{% static 'logo/rurb.png' %}" alt="Rurb Logo" />
+    <h2>Login</h2>
+    <input type="text" name="username" placeholder="Username" required />
+    <input type="password" name="password" placeholder="Password" required />
+    <button type="submit">Login</button>
+  </form>
+
+</body>
+</html>
