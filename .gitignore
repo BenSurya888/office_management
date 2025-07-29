@@ -1,0 +1,64 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+
+# SQLite database
+*.sqlite3
+*.db
+
+# Environment variables
+.env
+.env.*
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+
+# VSCode settings
+.vscode/
+
+# PyCharm settings
+.idea/
+
+# Mac OS system files
+.DS_Store
+
+# Python egg info
+*.egg-info/
+.eggs/
+
+# Coverage and testing
+htmlcov/
+.coverage
+.tox/
+.nox/
+.coverage.*
+.cache
+.pytest_cache/
+
+# Log files
+*.log
+
+# Media and static files (optional)
+staticfiles/
+
+# Node modules (if using frontend tools)
+node_modules/
+
+# Compiled frontend assets (if using webpack etc.)
+dist/
+build/
+
+# Docker
+*.pid
+
+# MyPy
+.mypy_cache/
+.dmypy.json
+
+# Black & isort
+.pytest_cache/
