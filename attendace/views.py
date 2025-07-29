@@ -3,6 +3,7 @@ from django.views.decorators.http import require_POST
 from .models import Attendance
 from django.utils import timezone
 from datetime import time
+from django.contrib.auth import authenticate, login
 
 def dashboard(request):
     now = timezone.localtime()
@@ -39,3 +40,17 @@ def check_out(request):
         record.check_out = now.time()
         record.save()
     return redirect('dashboard')
+
+def login_view(request):
+    if request.method == 'POST':
+        user = authenticate(
+            request,
+            username=request.POST['username'],
+            password=request.POST['password']
+        )
+        if user is not None:
+            login(request, user)
+            return redirect('success_page')  
+        else:
+            return render(request, 'login.html', {'error': 'Username atau password salah.'})
+    return render(request, 'login.html')
