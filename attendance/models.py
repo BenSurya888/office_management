@@ -1,17 +1,27 @@
 from django.db import models
 from django.contrib.auth.models import User
-from django.utils import timezone
 
 class Attendance(models.Model):
+    CHECK_TYPE_CHOICES = [
+        ('IN', 'Check In'),
+        ('OUT', 'Check Out'),
+    ]
+
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    date = models.DateField(default=timezone.now)  
-    check_in = models.TimeField(blank=True, null=True)
-    check_out = models.TimeField(blank=True, null=True)
+    check_type = models.CharField(max_length=3, choices=CHECK_TYPE_CHOICES)
+    timestamp = models.DateTimeField(auto_now_add=True)
     success = models.BooleanField(default=True)
     error_message = models.TextField(blank=True, null=True)
 
+    class Meta:
+        indexes = [
+            models.Index(fields=['user', 'timestamp']),
+        ]
+        ordering = ['-timestamp']
+
     def __str__(self):
-        return f"{self.user.username} - {self.date}"
+        return f"{self.user.username} - {self.get_check_type_display()} at {self.timestamp.strftime('%Y-%m-%d %H:%M:%S')}"
+
 
 class LoginAttempt(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
@@ -20,4 +30,28 @@ class LoginAttempt(models.Model):
     error_message = models.TextField(blank=True, null=True)
 
     def __str__(self):
-        return f"{self.user.username} - {'Success' if self.success else 'Failed'} at {self.attempt_time}"
+        return f"{self.user.username} - {'Success' if self.success else 'Failed'} at {self.attempt_time.strftime('%Y-%m-%d %H:%M:%S')}"
+
+
+class AttendanceButtonState(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    date = models.DateField(auto_now_add=True)
+    button_enabled = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"{self.user.username} - {'Enabled' if self.button_enabled else 'Disabled'} on {self.date}"
+
+
+class AttendanceLog(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    action = models.CharField(max_length=20)
+    result = models.CharField(max_length=10, choices=[('SUCCESS', 'Success'), ('FAILED', 'Failed')])
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['user', 'timestamp'])
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} - {self.action} ({self.result}) at {self.timestamp.strftime('%Y-%m-%d %H:%M:%S')}"
