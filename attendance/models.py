@@ -3,20 +3,25 @@ from django.contrib.auth.models import User
 
 # Create your models here.
 class Attendance(models.Model):
-    CHECK_TYPE_CHOICE = [
+    CHECK_TYPE_CHOICES = [
         ('IN', 'Check In'),
         ('OUT', 'Check Out'),
     ]
+
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    check_type = models.CharField(max_length=3, choices=CHECK_TYPE_CHOICE)
-    time_stamp = models.DateTimeField(auto_now_add=True)
-    success = models.BooleanField(default=True)
-    error_message = models.TextField(blank=True, null=True)
-    
+    check_type = models.CharField(max_length=3, choices=CHECK_TYPE_CHOICES)
+    timestamp = models.DateTimeField(auto_now_add=True)
+    success = models.BooleanField(default=True)  # Status absensi
+    error_message = models.TextField(blank=True, null=True)  # Pesan kesalahan jika gagal
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['user', 'timestamp'])
+        ]
+
     def __str__(self):
-        return f"{self.user.username} - {self.check_type} at {self.time_stamp}"
-    
-    
+        return f"{self.user.username} - {self.check_type} at {self.timestamp}"
+
 class LoginAttempt(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     attempt_time = models.DateTimeField(auto_now_add=True)
@@ -25,3 +30,19 @@ class LoginAttempt(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {'Success' if self.success else 'Failed'} at {self.attempt_time}"
+
+class AttendanceButtonState(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    date = models.DateField(auto_now_add=True)
+    button_enabled = models.BooleanField(default=False)
+
+class AttendanceLog(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    action = models.CharField(max_length=20)  # e.g. "Check In", "Check Out"
+    result = models.CharField(max_length=10, choices=[('SUCCESS', 'Success'), ('FAILED', 'Failed')])
+    timestamp = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=['user', 'timestamp'])
+        ]
