@@ -68,15 +68,35 @@
             margin-top: 10px;
             transition: background-color 0.3s ease;
         }
+
         button.btn:hover {
             background-color: #2980b9;
         }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .alert-success { background-color: #2ecc71; color: white; }
+        .alert-error { background-color: #e74c3c; color: white; }
+        .alert-warning { background-color: #f1c40f; color: black; }
+        .alert-info { background-color: #3498db; color: white; }
+
     </style>
 </head>
 <body>
     <button id="theme-toggle" class="theme-toggle" title="Toggle Theme">🌙</button>
 
     <div class="container">
+        {% if messages %}
+          {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+
         {% block content %}{% endblock %}
     </div>
 

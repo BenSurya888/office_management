@@ -1,64 +1,140 @@
 from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required  # ✅ ini yang benar
+from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
-from .models import Attendance
+from .models import LoginAttempt
 from django.utils import timezone
 from datetime import time
+from django.contrib import messages
 from django.contrib.auth import authenticate, login
+from django.contrib.auth.models import User
+from django.apps import apps
 
 @login_required
 def dashboard(request):
+    Attendance = apps.get_model('attendance', 'Attendance')  # ✅ Import dinamis
+
     now = timezone.localtime()
     current_time = now.time()
+    today = now.date()
 
-    # Dummy logic sementara (karena database belum siap)
-    show_check_in = True
-    show_check_out = True
-    record = None
+    check_in_record = Attendance.objects.filter(
+        user=request.user,
+        check_type='IN',
+        timestamp__date=today
+    ).first()
+
+    check_out_record = Attendance.objects.filter(
+        user=request.user,
+        check_type='OUT',
+        timestamp__date=today
+    ).first()
+
+    show_check_in = (
+        time(7, 0) <= current_time <= time(7, 30)
+        and check_in_record is None
+    )
+
+    show_check_out = (
+        time(17, 0) <= current_time <= time(17, 30)
+        and check_in_record is not None
+        and check_out_record is None
+    )
+
+    if check_in_record and not check_out_record and current_time > time(18, 0):
+        Attendance.objects.create(user=request.user, check_type='OUT')
+        messages.info(request, "Check Out otomatis dilakukan karena lewat 30 menit.")
+
+    history = Attendance.objects.filter(user=request.user).order_by('-timestamp')[:7]
 
     return render(request, 'attendance/dashboard.html', {
-        'record': record,
         'now': now,
+        'check_in_record': check_in_record,
+        'check_out_record': check_out_record,
         'show_check_in': show_check_in,
         'show_check_out': show_check_out,
+        'history': history,
     })
+
 
 @require_POST
 @login_required
 def check_in(request):
-    try:
-        now = timezone.localtime()
-        record, _ = Attendance.objects.get_or_create(user=request.user, date=now.date())
-        if not record.check_in:
-            record.check_in = now.time()
-            record.save()
-    except:
-        pass  # sementara diamkan jika Attendance belum ada
+    Attendance = apps.get_model('attendance', 'Attendance')  # ✅ Import dinamis
+
+    now = timezone.localtime()
+    today = now.date()
+    current_time = now.time()
+
+    if not (time(7, 0) <= current_time <= time(7, 30)):
+        messages.error(request, "Check In hanya diperbolehkan antara 07:00 - 07:30.")
+        return redirect('dashboard')
+
+    existing_checkin = Attendance.objects.filter(
+        user=request.user,
+        check_type='IN',
+        timestamp__date=today
+    ).first()
+
+    if existing_checkin:
+        messages.warning(request, "Kamu sudah melakukan Check In hari ini.")
+    else:
+        Attendance.objects.create(user=request.user, check_type='IN')
+        messages.success(request, "Check In berhasil!")
+
     return redirect('dashboard')
+
 
 @require_POST
 @login_required
 def check_out(request):
-    try:
-        now = timezone.localtime()
-        record = Attendance.objects.filter(user=request.user, date=now.date()).first()
-        if record and not record.check_out:
-            record.check_out = now.time()
-            record.save()
-    except:
-        pass
+    Attendance = apps.get_model('attendance', 'Attendance')  # ✅ Import dinamis
+
+    now = timezone.localtime()
+    today = now.date()
+    current_time = now.time()
+
+    if not (time(17, 0) <= current_time <= time(17, 30)):
+        messages.error(request, "Check Out hanya diperbolehkan antara 17:00 - 17:30.")
+        return redirect('dashboard')
+
+    check_in_record = Attendance.objects.filter(
+        user=request.user,
+        check_type='IN',
+        timestamp__date=today
+    ).first()
+
+    check_out_record = Attendance.objects.filter(
+        user=request.user,
+        check_type='OUT',
+        timestamp__date=today
+    ).first()
+
+    if not check_in_record:
+        messages.error(request, "Kamu belum Check In hari ini.")
+    elif check_out_record:
+        messages.warning(request, "Kamu sudah Check Out hari ini.")
+    else:
+        Attendance.objects.create(user=request.user, check_type='OUT')
+        messages.success(request, "Check Out berhasil!")
+
     return redirect('dashboard')
+
 
 def login_view(request):
     if request.method == 'POST':
-        user = authenticate(
-            request,
-            username=request.POST['username'],
-            password=request.POST['password']
-        )
+        username = request.POST['username']
+        password = request.POST['password']
+        user = authenticate(request, username=username, password=password)
+
         if user is not None:
             login(request, user)
+            LoginAttempt.objects.create(user=user, success=True)
             return redirect('dashboard')
         else:
+            try:
+                user_obj = User.objects.get(username=username)
+                LoginAttempt.objects.create(user=user_obj, success=False, error_message="Password salah")
+            except User.DoesNotExist:
+                pass
             return render(request, 'attendance/login.html', {'error': 'Username atau password salah.'})
     return render(request, 'attendance/login.html')

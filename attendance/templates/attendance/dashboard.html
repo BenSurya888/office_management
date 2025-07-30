@@ -26,4 +26,15 @@
   <p><strong>Check In:</strong> {{ record.check_in|default:"-" }}</p>
   <p><strong>Check Out:</strong> {{ record.check_out|default:"-" }}</p>
 {% endif %}
+
+<hr>
+<h3>Riwayat Kehadiran:</h3>
+<ul>
+  {% for r in history %}
+    <li>{{ r.date }} — In: {{ r.check_in|default:"-" }}, Out: {{ r.check_out|default:"-" }}</li>
+  {% empty %}
+    <li>Belum ada riwayat.</li>
+  {% endfor %}
+</ul>
+
 {% endblock %}
