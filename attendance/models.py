@@ -23,6 +23,7 @@ class Attendance(models.Model):
         return f"{self.user.username} - {self.get_check_type_display()} at {self.timestamp.strftime('%Y-%m-%d %H:%M:%S')}"
 
 
+
 class LoginAttempt(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     attempt_time = models.DateTimeField(auto_now_add=True)
@@ -55,3 +56,4 @@ class AttendanceLog(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.action} ({self.result}) at {self.timestamp.strftime('%Y-%m-%d %H:%M:%S')}"
+
