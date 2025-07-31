@@ -26,6 +26,8 @@
   <p><strong>Check In:</strong> {{ record.check_in|default:"-" }}</p>
   <p><strong>Check Out:</strong> {{ record.check_out|default:"-" }}</p>
 {% endif %}
+<h2>{{ request.user.get_full_name }}</h2>
+<p>{{ now|date:"l, d F Y" }} | {{ now|time:"H:i:s" }}</p>
 
 <h2>{{ request.user.get_full_name }}</h2>
 <p>{{ now|date:"l, d F Y" }} | {{ now|time:"H:i:s" }}</p>
@@ -50,13 +52,31 @@
 {% endif %}
 
 <hr>
-<h3>Riwayat Kehadiran:</h3>
-<ul>
-  {% for r in history %}
-    <li>{{ r.date }} — In: {{ r.check_in|default:"-" }}, Out: {{ r.check_out|default:"-" }}</li>
+<h3 style="text-align: center;">Riwayat Kehadiran</h3>
+<table>
+<thead>
+  <tr>
+    <th style="padding: 10px 70px; text-align: center;">Tanggal</th>
+    <th style="padding: 10px 70px; text-align: center;">Jenis</th>
+    <th style="padding: 10px 70px; text-align: center;">Waktu</th>
+  </tr>
+</thead>
+<tbody>
+  {% for record in history %}
+  <tr>
+    <td style="padding: 5px 60px;">{{ record.timestamp|date:"Y-m-d" }}</td>
+    <td style="padding: 5px 60px;">{{ record.get_check_type_display }}</td>
+    <td style="padding: 5px 60px;">{{ record.timestamp|time:"H:i:s" }}</td>
+  </tr>
   {% empty %}
-    <li>Belum ada riwayat.</li>
+  <tr>
+    <td colspan="3" style="padding: 10px 20px;">Belum ada riwayat absensi.</td>
+  </tr>
   {% endfor %}
-</ul>
+</tbody>
 
-{% endblock %}
+
+</table>
+{%endblock%}
+
+
