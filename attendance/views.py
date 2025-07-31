@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
+from django.conf import settings
 from .models import LoginAttempt
 from django.utils import timezone
 from datetime import time
@@ -16,26 +17,30 @@ def dashboard(request):
     now = timezone.localtime()
     current_time = now.time()
     today = now.date()
-
+    
+    check_in_start, check_in_end = settings.CHECK_IN_TIME_RANGE
+    show_check_in = (
+        check_in_start <= current_time <= check_in_end
+        and Attendance.objects.filter(
+            user=request.user,
+            check_type='IN',
+            timestamp__date=today
+        ).first() is None
+    )
+    
+    check_out_start, check_out_end = settings.CHECK_OUT_TIME_RANGE
     check_in_record = Attendance.objects.filter(
         user=request.user,
         check_type='IN',
         timestamp__date=today
     ).first()
-
     check_out_record = Attendance.objects.filter(
         user=request.user,
         check_type='OUT',
         timestamp__date=today
     ).first()
-
-    show_check_in = (
-        time(7, 0) <= current_time <= time(7, 30)
-        and check_in_record is None
-    )
-
     show_check_out = (
-        time(17, 0) <= current_time <= time(17, 30)
+        check_out_start <= current_time <= check_out_end
         and check_in_record is not None
         and check_out_record is None
     )
@@ -65,7 +70,9 @@ def check_in(request):
     today = now.date()
     current_time = now.time()
 
-    if not (time(7, 0) <= current_time <= time(7, 30)):
+    check_in_start, check_in_end = settings.CHECK_IN_TIME_RANGE
+    if not (check_in_start <= current_time <= check_in_end):
+    # if not (time(7, 0) <= current_time <= time(7, 30)):
         messages.error(request, "Check In hanya diperbolehkan antara 07:00 - 07:30.")
         return redirect('dashboard')
 
@@ -93,7 +100,9 @@ def check_out(request):
     today = now.date()
     current_time = now.time()
 
-    if not (time(17, 0) <= current_time <= time(17, 30)):
+    check_out_start, check_out_end = settings.CHECK_OUT_TIME_RANGE
+    if not (check_out_start <= current_time <= check_out_end):
+    # if not (time(17, 0) <= current_time <= time(17, 30)):
         messages.error(request, "Check Out hanya diperbolehkan antara 17:00 - 17:30.")
         return redirect('dashboard')
 
