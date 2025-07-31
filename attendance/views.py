@@ -1,6 +1,8 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_POST
+from django.conf import settings
+from .models import LoginAttempt
 from django.utils import timezone
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
@@ -23,6 +25,9 @@ def hr_dashboard(request):
     Attendance = apps.get_model('attendance', 'Attendance')
     records = Attendance.objects.select_related('user').order_by('-timestamp')[:50]
     return render(request, 'attendance/hr_dashboard.html', {'records': records})
+=======
+from django.contrib.auth import logout
+from django.shortcuts import redirect
 
 # Dashboard Karyawan
 @login_required
@@ -32,26 +37,31 @@ def dashboard(request):
     now = timezone.localtime()
     current_time = now.time()
     today = now.date()
-
+    
+    check_in_start, check_in_end = settings.CHECK_IN_TIME_RANGE
+    show_check_in = (
+        check_in_start <= current_time <= check_in_end
+        and Attendance.objects.filter(
+            user=request.user,
+            check_type='IN',
+            timestamp__date=today
+        ).first() is None
+    )
+    
+    check_out_start, check_out_end = settings.CHECK_OUT_TIME_RANGE
     check_in_record = Attendance.objects.filter(
         user=request.user,
         check_type='IN',
         timestamp__date=today
     ).first()
-
     check_out_record = Attendance.objects.filter(
         user=request.user,
         check_type='OUT',
         timestamp__date=today
     ).first()
 
-    show_check_in = (
-        time(10, 0) <= current_time <= time(11, 30)
-        and check_in_record is None
-    )
-
     show_check_out = (
-        time(10, 10) <= current_time <= time(11, 50)
+        check_out_start <= current_time <= check_out_end
         and check_in_record is not None
         and check_out_record is None
     )
@@ -81,8 +91,10 @@ def check_in(request):
     today = now.date()
     current_time = now.time()
 
-    if not (time(10, 0) <= current_time <= time(11, 30)):
-        messages.error(request, "Check In hanya diperbolehkan antara 10:00 - 11:30.")
+    check_in_start, check_in_end = settings.CHECK_IN_TIME_RANGE
+    if not (check_in_start <= current_time <= check_in_end):
+        messages.error(request, "Check In hanya diperbolehkan antara 07:00 - 07:30.")
+
         return redirect('dashboard')
 
     existing_checkin = Attendance.objects.filter(
@@ -106,9 +118,10 @@ def check_out(request):
     now = timezone.localtime()
     today = now.date()
     current_time = now.time()
-
-    if not (time(10, 10) <= current_time <= time(11, 50)):
-        messages.error(request, "Check Out hanya diperbolehkan antara 10:10 - 11:50.")
+    
+    check_out_start, check_out_end = settings.CHECK_OUT_TIME_RANGE
+    if not (check_out_start <= current_time <= check_out_end):
+        messages.error(request, "Check Out hanya diperbolehkan antara 17:00 - 17:30.")
         return redirect('dashboard')
 
     check_in_record = Attendance.objects.filter(
@@ -163,6 +176,7 @@ def logout_view(request):
     logout(request)
     return render(request, 'attendance/login.html')
 
+
 # ================== KELOLA USER HR =====================
 
 @login_required
@@ -204,3 +218,5 @@ def delete_user(request, user_id):
         user.delete()
         return redirect('manage_users')
     return render(request, 'attendance/confirm_delete.html', {'user': user})
+
+

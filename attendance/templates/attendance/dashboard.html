@@ -29,6 +29,28 @@
 <h2>{{ request.user.get_full_name }}</h2>
 <p>{{ now|date:"l, d F Y" }} | {{ now|time:"H:i:s" }}</p>
 
+<h2>{{ request.user.get_full_name }}</h2>
+<p>{{ now|date:"l, d F Y" }} | {{ now|time:"H:i:s" }}</p>
+
+<!-- Tambah Logout button -->
+<div style="text-align: right; margin-bottom: 20px;">
+    <a href="{% url 'logout' %}" style="background-color: #dc3545; color: white; padding: 8px 15px; text-decoration: none; border-radius: 3px;">Logout</a>
+</div>
+
+{% if show_check_in and not record.check_in %}
+  <form method="post" action="{% url 'check_in' %}">
+    {% csrf_token %}
+    <button type="submit" style="background-color: green;">Masuk</button>
+  </form>
+{% endif %}
+
+{% if show_check_out and record.check_in and not record.check_out %}
+  <form method="post" action="{% url 'check_out' %}">
+    {% csrf_token %}
+    <button type="submit" style="background-color: orange;">Pulang</button>
+  </form>
+{% endif %}
+
 <hr>
 <h3 style="text-align: center;">Riwayat Kehadiran</h3>
 <table>
@@ -53,5 +75,8 @@
   {% endfor %}
 </tbody>
 
+
 </table>
 {%endblock%}
+
+
