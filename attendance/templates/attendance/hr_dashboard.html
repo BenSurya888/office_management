@@ -2,11 +2,11 @@
 {% block title %}HR Dashboard | Rurb{% endblock %}
 
 {% block content %}
-<h2>Dashboard HR - Pemantauan Kehadiran</h2>
+<h2 style="text-align: center;">Dashboard HR - Pemantauan Kehadiran</h2>
 
 <table style="width:100%; border-collapse: collapse;">
-  <thead>
-    <tr>
+    <thead>
+        <tr>
       <th style="border: 1px solid #ddd; padding: 8px;">Nama</th>
       <th style="border: 1px solid #ddd; padding: 8px;">Jenis</th>
       <th style="border: 1px solid #ddd; padding: 8px;">Waktu</th>
@@ -21,9 +21,14 @@
     </tr>
     {% empty %}
     <tr>
-      <td colspan="3" style="text-align:center; padding: 8px;">Belum ada data kehadiran.</td>
+        <td colspan="3" style="text-align:center; padding: 8px;">Belum ada data kehadiran.</td>
     </tr>
     {% endfor %}
-  </tbody>
+</tbody>
 </table>
+<div style="text-align: center; margin-top: 30px;">
+  <a href="{% url 'manage_users' %}" style="background-color: #3498db; color: white; padding: 10px 15px; border-radius: 5px; text-decoration: none;">
+    👤 Kelola User
+  </a>
+</div>
 {% endblock %}

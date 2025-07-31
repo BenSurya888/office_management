@@ -1,21 +1,22 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_POST
 from django.utils import timezone
 from django.contrib import messages
-from django.contrib.auth import authenticate, login
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
+from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from django.apps import apps
 from .models import LoginAttempt
 from datetime import time
-from django.contrib.auth import logout
-from django.shortcuts import redirect
 
 # Fungsi untuk mengecek apakah user adalah HR
 def is_hr(user):
     return user.groups.filter(name='HR').exists()
 
-# Dashboard untuk HR
+# ================== DASHBOARD =====================
+
+# Dashboard HR
 @login_required
 @user_passes_test(is_hr)
 def hr_dashboard(request):
@@ -23,7 +24,7 @@ def hr_dashboard(request):
     records = Attendance.objects.select_related('user').order_by('-timestamp')[:50]
     return render(request, 'attendance/hr_dashboard.html', {'records': records})
 
-# Dashboard untuk Karyawan
+# Dashboard Karyawan
 @login_required
 def dashboard(request):
     Attendance = apps.get_model('attendance', 'Attendance')  
@@ -70,7 +71,8 @@ def dashboard(request):
         'history': history,
     })
 
-# Fungsi Check In
+# ================== ABSENSI =====================
+
 @require_POST
 @login_required
 def check_in(request):
@@ -80,7 +82,7 @@ def check_in(request):
     current_time = now.time()
 
     if not (time(10, 0) <= current_time <= time(11, 30)):
-        messages.error(request, "Check In hanya diperbolehkan antara 07:00 - 07:30.")
+        messages.error(request, "Check In hanya diperbolehkan antara 10:00 - 11:30.")
         return redirect('dashboard')
 
     existing_checkin = Attendance.objects.filter(
@@ -97,18 +99,16 @@ def check_in(request):
 
     return redirect('dashboard')
 
-# Fungsi Check Out
 @require_POST
 @login_required
 def check_out(request):
     Attendance = apps.get_model('attendance', 'Attendance')
-
     now = timezone.localtime()
     today = now.date()
     current_time = now.time()
 
     if not (time(10, 10) <= current_time <= time(11, 50)):
-        messages.error(request, "Check Out hanya diperbolehkan antara 17:00 - 17:30.")
+        messages.error(request, "Check Out hanya diperbolehkan antara 10:10 - 11:50.")
         return redirect('dashboard')
 
     check_in_record = Attendance.objects.filter(
@@ -133,7 +133,8 @@ def check_out(request):
 
     return redirect('dashboard')
 
-# Login View dengan redirect berdasarkan role
+# ================== AUTH =====================
+
 def login_view(request):
     if request.method == 'POST':
         username = request.POST['username']
@@ -144,12 +145,10 @@ def login_view(request):
             login(request, user)
             LoginAttempt.objects.create(user=user, success=True)
 
-            # Redirect berdasarkan role
             if user.groups.filter(name='HR').exists():
                 return redirect('hr_dashboard')
             else:
                 return redirect('dashboard')
-
         else:
             try:
                 user_obj = User.objects.get(username=username)
@@ -162,6 +161,46 @@ def login_view(request):
 
 def logout_view(request):
     logout(request)
-    messages.success(request, "Kamu telah berhasil Logout.")
     return render(request, 'attendance/login.html')
 
+# ================== KELOLA USER HR =====================
+
+@login_required
+@user_passes_test(is_hr)
+def manage_users(request):
+    users = User.objects.all()
+    return render(request, 'attendance/manage_users.html', {'users': users})
+
+@login_required
+@user_passes_test(is_hr)
+def create_user(request):
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('manage_users')
+    else:
+        form = UserCreationForm()
+    return render(request, 'attendance/user_form.html', {'form': form, 'action': 'Tambah'})
+
+@login_required
+@user_passes_test(is_hr)
+def edit_user(request, user_id):
+    user = get_object_or_404(User, pk=user_id)
+    if request.method == 'POST':
+        form = UserChangeForm(request.POST, instance=user)
+        if form.is_valid():
+            form.save()
+            return redirect('manage_users')
+    else:
+        form = UserChangeForm(instance=user)
+    return render(request, 'attendance/user_form.html', {'form': form, 'action': 'Edit'})
+
+@login_required
+@user_passes_test(is_hr)
+def delete_user(request, user_id):
+    user = get_object_or_404(User, pk=user_id)
+    if request.method == 'POST':
+        user.delete()
+        return redirect('manage_users')
+    return render(request, 'attendance/confirm_delete.html', {'user': user})
