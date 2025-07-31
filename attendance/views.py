@@ -25,7 +25,7 @@ def hr_dashboard(request):
     Attendance = apps.get_model('attendance', 'Attendance')
     records = Attendance.objects.select_related('user').order_by('-timestamp')[:50]
     return render(request, 'attendance/hr_dashboard.html', {'records': records})
-=======
+
 from django.contrib.auth import logout
 from django.shortcuts import redirect
 
