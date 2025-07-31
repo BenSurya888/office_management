@@ -1,9 +1,11 @@
 from django.urls import path
-from . import views
+from .views import dashboard, check_in, check_out, login_view, hr_dashboard, logout_view
 
 urlpatterns = [
-    path('', views.dashboard, name='dashboard'),
-    path('login/', views.login_view, name='login'),
-    path('check-in/', views.check_in, name='check_in'),
-    path('check-out/', views.check_out, name='check_out'),
+    path('', login_view, name='login'),
+    path('logout/', logout_view, name='logout'),
+    path('dashboard/', dashboard, name='dashboard'),
+    path('dashboard/hr/', hr_dashboard, name='hr_dashboard'),
+    path('check-in/', check_in, name='check_in'),
+    path('check-out/', check_out, name='check_out'),
 ]

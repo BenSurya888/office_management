@@ -1,0 +1,29 @@
+{% extends "attendance/base.html" %}
+{% block title %}HR Dashboard | Rurb{% endblock %}
+
+{% block content %}
+<h2>Dashboard HR - Pemantauan Kehadiran</h2>
+
+<table style="width:100%; border-collapse: collapse;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #ddd; padding: 8px;">Nama</th>
+      <th style="border: 1px solid #ddd; padding: 8px;">Jenis</th>
+      <th style="border: 1px solid #ddd; padding: 8px;">Waktu</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for record in records %}
+    <tr>
+      <td style="border: 1px solid #ddd; padding: 8px;">{{ record.user.username }}</td>
+      <td style="border: 1px solid #ddd; padding: 8px;">{{ record.get_check_type_display }}</td>
+      <td style="border: 1px solid #ddd; padding: 8px;">{{ record.timestamp }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="3" style="text-align:center; padding: 8px;">Belum ada data kehadiran.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

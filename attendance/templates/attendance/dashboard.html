@@ -26,15 +26,49 @@
   <p><strong>Check In:</strong> {{ record.check_in|default:"-" }}</p>
   <p><strong>Check Out:</strong> {{ record.check_out|default:"-" }}</p>
 {% endif %}
+<h2>{{ request.user.get_full_name }}</h2>
+<p>{{ now|date:"l, d F Y" }} | {{ now|time:"H:i:s" }}</p>
 
+<!-- Tambah Logout button -->
+<div style="text-align: right; margin-bottom: 20px;">
+    <a href="{% url 'login' %}" style="background-color: #dc3545; color: white; padding: 8px 15px; text-decoration: none; border-radius: 3px;">Logout</a>
+</div>
+
+{% if show_check_in and not record.check_in %}
+  <form method="post" action="{% url 'check_in' %}">
+    {% csrf_token %}
+    <button type="submit" style="background-color: green;">Masuk</button>
+  </form>
+{% endif %}
+
+{% if show_check_out and record.check_in and not record.check_out %}
+  <form method="post" action="{% url 'check_out' %}">
+    {% csrf_token %}
+    <button type="submit" style="background-color: orange;">Pulang</button>
+  </form>
+{% endif %}
 <hr>
-<h3>Riwayat Kehadiran:</h3>
-<ul>
-  {% for r in history %}
-    <li>{{ r.date }} — In: {{ r.check_in|default:"-" }}, Out: {{ r.check_out|default:"-" }}</li>
-  {% empty %}
-    <li>Belum ada riwayat.</li>
-  {% endfor %}
-</ul>
-
-{% endblock %}
+<h3>Riwayat Kehadiran</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Tanggal</th>
+      <th>Jenis</th>
+      <th>Waktu</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for record in history %}
+    <tr>
+      <td>{{ record.timestamp|date:"Y-m-d" }}</td>
+      <td>{{ record.get_check_type_display }}</td>
+      <td>{{ record.timestamp|time:"H:i:s" }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="3">Belum ada riwayat absensi.</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{%endblock%}
