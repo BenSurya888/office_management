@@ -72,7 +72,6 @@ def check_in(request):
 
     check_in_start, check_in_end = settings.CHECK_IN_TIME_RANGE
     if not (check_in_start <= current_time <= check_in_end):
-    # if not (time(7, 0) <= current_time <= time(7, 30)):
         messages.error(request, "Check In hanya diperbolehkan antara 07:00 - 07:30.")
         return redirect('dashboard')
 
@@ -102,7 +101,6 @@ def check_out(request):
 
     check_out_start, check_out_end = settings.CHECK_OUT_TIME_RANGE
     if not (check_out_start <= current_time <= check_out_end):
-    # if not (time(17, 0) <= current_time <= time(17, 30)):
         messages.error(request, "Check Out hanya diperbolehkan antara 17:00 - 17:30.")
         return redirect('dashboard')
 
