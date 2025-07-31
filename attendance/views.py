@@ -8,6 +8,8 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.models import User
 from django.apps import apps
+from django.contrib.auth import logout
+from django.shortcuts import redirect
 
 @login_required
 def dashboard(request):
@@ -30,7 +32,7 @@ def dashboard(request):
     ).first()
 
     show_check_in = (
-        time(7, 0) <= current_time <= time(7, 30)
+        time(10, 30) <= current_time <= time(11, 30)
         and check_in_record is None
     )
 
@@ -65,8 +67,8 @@ def check_in(request):
     today = now.date()
     current_time = now.time()
 
-    if not (time(7, 0) <= current_time <= time(7, 30)):
-        messages.error(request, "Check In hanya diperbolehkan antara 07:00 - 07:30.")
+    if not (time(10, 30) <= current_time <= time(11, 30)):
+        messages.error(request, "Check In hanya diperbolehkan antara 10:30 - 11:30.")
         return redirect('dashboard')
 
     existing_checkin = Attendance.objects.filter(
@@ -138,3 +140,8 @@ def login_view(request):
                 pass
             return render(request, 'attendance/login.html', {'error': 'Username atau password salah.'})
     return render(request, 'attendance/login.html')
+
+def logout_view(request):
+    logout(request)
+    messages.success(request, "Kamu telah berhasil Logout.")
+    return render(request, 'attendance/logout.html')
