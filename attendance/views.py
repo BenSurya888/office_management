@@ -26,9 +26,6 @@ def hr_dashboard(request):
     records = Attendance.objects.select_related('user').order_by('-timestamp')[:50]
     return render(request, 'attendance/hr_dashboard.html', {'records': records})
 
-from django.contrib.auth import logout
-from django.shortcuts import redirect
-
 # Dashboard Karyawan
 @login_required
 def dashboard(request):
