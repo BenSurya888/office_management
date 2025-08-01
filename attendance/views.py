@@ -63,7 +63,7 @@ def dashboard(request):
         and check_out_record is None
     )
 
-    if check_in_record and not check_out_record and current_time > time(12, 10):
+    if check_in_record and not check_out_record and current_time > time(18, 00):
         Attendance.objects.create(user=request.user, check_type='OUT')
         messages.info(request, "Check Out otomatis dilakukan karena lewat 30 menit.")
 
@@ -90,7 +90,7 @@ def check_in(request):
 
     check_in_start, check_in_end = settings.CHECK_IN_TIME_RANGE
     if not (check_in_start <= current_time <= check_in_end):
-        messages.error(request, "Check In hanya diperbolehkan antara 07:00 - 07:30.")
+        messages.error(request, "Check In hanya diperbolehkan antara 08:00 - 09:00.")
 
         return redirect('dashboard')
 
@@ -118,7 +118,7 @@ def check_out(request):
     
     check_out_start, check_out_end = settings.CHECK_OUT_TIME_RANGE
     if not (check_out_start <= current_time <= check_out_end):
-        messages.error(request, "Check Out hanya diperbolehkan antara 17:00 - 17:30.")
+        messages.error(request, "Check Out hanya diperbolehkan antara 17:00 - 18:00.")
         return redirect('dashboard')
 
     check_in_record = Attendance.objects.filter(

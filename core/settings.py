@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-&k(^p$rl@!lwp&7vuy5ul++zl$bw$i+=77bipln=+rsyft@n+g
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
@@ -121,9 +121,9 @@ USE_I18N = True
 
 USE_TZ = True
 
-CHECK_IN_TIME_RANGE = (time(8, 00), time(9, 00))      # 08:00 - 09:00
+CHECK_IN_TIME_RANGE = (time(11, 00), time(12, 00))      # 08:00 - 09:00
 
-CHECK_OUT_TIME_RANGE = (time(11, 00), time(18, 30))   # 17:00 - 18:00
+CHECK_OUT_TIME_RANGE = (time(12, 30), time(13, 00))   # 17:00 - 18:00
 
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/

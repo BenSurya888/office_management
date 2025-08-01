@@ -5,7 +5,7 @@
 <p>Yakin ingin menghapus user: <strong>{{ user.username }}</strong>?</p>
 <form method="post">
   {% csrf_token %}
-  <button type="submit" style="background-color: red; color: white;">Hapus</button>
+  <button type="submit" class="btn-del">Hapus</button>
   <a href="{% url 'manage_users' %}" class="btn">Batal</a>
 </form>
 {% endblock %}
