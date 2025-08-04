@@ -2,11 +2,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="UTF-8" />
   <title>Login | Rurb</title>
   <link rel="shortcut icon" href="{% static 'logo/favicon.ico' %}" type="image/x-icon">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500&display=swap" rel="stylesheet">
   <style>
     * {
       margin: 0;
@@ -15,201 +14,207 @@
     }
 
     body {
-      height: 100vh;
+      font-family: 'Orbitron', sans-serif;
+      min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      font-family: 'Orbitron', sans-serif;
-      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      background: linear-gradient(135deg, #0a1f44, #1e2a38);
+      color: #ffffff;
       overflow: hidden;
       position: relative;
-      transition: background 0.3s ease, color 0.3s ease;
+      transition: background 0.4s ease, color 0.4s ease;
     }
 
     .background-shapes div {
       position: absolute;
       border-radius: 50%;
-      opacity: 0.15;
-      filter: blur(60px);
-      animation: pulse 10s infinite alternate ease-in-out;
+      opacity: 0.08;
+      filter: blur(100px);
+      animation: float 25s ease-in-out infinite alternate;
     }
 
-    .shape1 { width: 300px; height: 300px; background: #00f2fe; top: 10%; left: 15%; animation-delay: 0s; }
-    .shape2 { width: 250px; height: 250px; background: #7efff5; top: 70%; left: 5%; animation-delay: 3s; }
-    .shape3 { width: 280px; height: 280px; background: #f4c4f3; top: 40%; left: 80%; animation-delay: 6s; }
+    .shape1 { width: 400px; height: 400px; background: #f57c00; top: 10%; left: 15%; animation-delay: 0s; }
+    .shape2 { width: 300px; height: 300px; background: #fbb13c; bottom: 10%; left: 10%; animation-delay: 5s; }
+    .shape3 { width: 350px; height: 350px; background: #ff9e00; top: 30%; right: 10%; animation-delay: 10s; }
 
-    @keyframes pulse {
-      0% { transform: scale(1) translateY(0); }
-      100% { transform: scale(1.1) translateY(-20px); }
+    @keyframes float {
+      from { transform: scale(1) translateY(0); }
+      to { transform: scale(1.1) translateY(-30px); }
     }
 
-    .login-box {
+    .login-container {
       background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(15px);
       padding: 40px;
       border-radius: 20px;
-      box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
-      backdrop-filter: blur(15px);
-      border: 2px solid rgba(52, 152, 219, 0.3);
-      text-align: center;
       width: 400px;
-      animation: fadeIn 1s ease-in-out;
+      z-index: 1;
+      box-shadow: 0 0 40px rgba(255, 152, 0, 0.2);
+      text-align: center;
     }
 
-    .login-box img {
-      width: 150px;
+    .login-container img {
+      width: 130px;
       margin-bottom: 20px;
-      animation: floatLogo 3s infinite ease-in-out;
+      animation: floating 3s ease-in-out infinite;
     }
 
-    @keyframes floatLogo {
+    @keyframes floating {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-10px); }
     }
 
-    h2.login-title {
-      color: #fff;
+    h2 {
+      color: #ffffff;
       margin-bottom: 20px;
-      font-size: 28px;
-      letter-spacing: 2px;
+      letter-spacing: 1px;
     }
 
-    input[type="text"], input[type="password"] {
+    input[type="text"],
+    input[type="password"] {
       width: 100%;
       padding: 12px 20px;
-      margin: 10px 0;
+      margin-bottom: 15px;
       border: none;
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255,255,255,0.1);
       color: #fff;
-      font-size: 14px;
       outline: none;
       transition: 0.3s;
     }
 
-    input[type="text"]:focus, input[type="password"]:focus {
-      background: rgba(255, 255, 255, 0.25);
-      box-shadow: 0 0 10px #00f2fe;
+    input:focus {
+      background: rgba(255,255,255,0.2);
+      box-shadow: 0 0 10px #f57c00;
     }
 
     button {
       width: 100%;
       padding: 12px;
-      margin-top: 10px;
       border: none;
       border-radius: 10px;
-      background: linear-gradient(to right, #00f2fe, #4facfe);
-      color: #000;
+      background: linear-gradient(to right, #f57c00, #ff9e00);
+      color: black;
       font-weight: bold;
       cursor: pointer;
-      transition: all 0.3s ease;
+      transition: 0.3s;
     }
 
     button:hover {
       transform: scale(1.05);
-      background: linear-gradient(to right, #43e97b, #38f9d7);
+      background: linear-gradient(to right, #ffa000, #fbc02d);
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(-10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    #theme-toggle {
+    .theme-toggle {
       position: fixed;
       top: 20px;
       right: 20px;
-      width: 55px;
-      height: 55px;
-      font-size: 24px;
-      display: flex;              
-      justify-content: center;   
-      align-items: center;   
-      border-radius: 20px;
-      border: 2px solid rgba(52, 152, 219, 0.5);
-      background: rgba(255, 255, 255, 0.08);
-      box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
-      backdrop-filter: blur(15px);
+      background: rgba(255,255,255,0.1);
+      border: 2px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(10px);
       color: white;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      z-index: 9999;
+      z-index: 10;
       transition: all 0.3s ease;
     }
 
-    #theme-toggle:hover {
+    .theme-toggle:hover {
       transform: scale(1.1);
-      background: rgba(255, 255, 255, 0.15);
     }
 
+    /* Light Theme */
     .light-mode {
-      background: linear-gradient(135deg, #ffffff, #f1f1f1, #e0e0e0);
-      color: #000;
+      background: linear-gradient(135deg, #fff9f0, #fff);
+      color: black;
     }
 
-    .light-mode .login-box {
-      background: rgba(255, 255, 255, 0.85);
-      color: #000;
-      border: 2px solid rgba(0, 0, 0, 0.2);
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+    .light-mode .login-container {
+      background: rgba(255, 255, 255, 0.9);
+      color: black;
+      border-color: rgba(0, 0, 0, 0.1);
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
     }
 
-    .light-mode input[type="text"],
-    .light-mode input[type="password"] {
+    .light-mode input {
       background: rgba(0, 0, 0, 0.05);
       color: #000;
     }
 
-    .light-mode button {
-      background: linear-gradient(to right, #4facfe, #00f2fe);
+    .light-mode input:focus {
+      box-shadow: 0 0 10px #f57c00;
+    }
+
+    .light-mode .theme-toggle {
+      background: rgba(0, 0, 0, 0.05);
       color: #000;
+      border-color: rgba(0, 0, 0, 0.2);
+    }
+
+    .light-mode button {
+      background: linear-gradient(to right, #ffa000, #fbc02d);
     }
 
     .light-mode button:hover {
-      background: linear-gradient(to right, #38f9d7, #43e97b);
+      background: linear-gradient(to right, #ffb300, #ffe082);
+    }
+
+    p.error {
+      color: red;
+      margin-bottom: 10px;
     }
   </style>
 </head>
 <body>
-
   <div class="background-shapes">
     <div class="shape1"></div>
     <div class="shape2"></div>
     <div class="shape3"></div>
   </div>
 
-  <form method="post" class="login-box">
+  <form method="post" class="login-container">
     {% csrf_token %}
     <img src="{% static 'logo/rurb.png' %}" alt="Rurb Logo" />
-    <h2 class="login-title">Login</h2>
-
+    <h2>Login</h2>
+    
     {% if error %}
-    <p style="color: red;">{{ error }}</p>
+      <p class="error">{{ error }}</p>
     {% endif %}
-
+    
     <input type="text" name="username" placeholder="Username" required />
     <input type="password" name="password" placeholder="Password" required />
-    <button type="submit">Login</button>
+    <button type="submit" style="color: #fff;">Login</button>
   </form>
-  <button id="theme-toggle" title="Toggle Theme">🌙</button>
 
-<script>
-  const body = document.body;
-  const toggle = document.getElementById('theme-toggle');
+  <div class="theme-toggle" id="themeToggle">🌙</div>
 
-  if (localStorage.getItem('theme') === 'light') {
-    body.classList.add('light-mode');
-    toggle.textContent = '🌞';
-  }
+  <script>
+    const toggle = document.getElementById('themeToggle');
+    const body = document.body;
 
-  toggle.addEventListener('click', () => {
-    body.classList.toggle('light-mode');
-    const isLight = body.classList.contains('light-mode');
-    toggle.textContent = isLight ? '🌞' : '🌙';
-    if (isLight) {
-      localStorage.setItem('theme', 'light');
-    } else {
-      localStorage.removeItem('theme');
+    if (localStorage.getItem('theme') === 'light') {
+      body.classList.add('light-mode');
+      toggle.textContent = '🌞';
     }
-  });
-</script>
+
+    toggle.addEventListener('click', () => {
+      body.classList.toggle('light-mode');
+      const isLight = body.classList.contains('light-mode');
+      toggle.textContent = isLight ? '🌞' : '🌙';
+      if (isLight) {
+        localStorage.setItem('theme', 'light');
+      } else {
+        localStorage.removeItem('theme');
+      }
+    });
+  </script>
 </body>
 </html>
