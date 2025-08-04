@@ -5,27 +5,32 @@
 <h2 style="text-align: center;">Dashboard HR - Pemantauan Kehadiran</h2>
 
 <table style="width:100%; border-collapse: collapse;">
-    <thead>
-        <tr>
+  <thead>
+    <tr>
       <th style="border: 1px solid #ddd; padding: 8px;">Nama</th>
-      <th style="border: 1px solid #ddd; padding: 8px;">Jenis</th>
-      <th style="border: 1px solid #ddd; padding: 8px;">Waktu</th>
+      <th style="border: 1px solid #ddd; padding: 8px;">Username</th>
+      <th style="border: 1px solid #ddd; padding: 8px;">Riwayat Absensi</th>
     </tr>
   </thead>
   <tbody>
-    {% for record in records %}
+    {% for user in users %}
     <tr>
-      <td style="border: 1px solid #ddd; padding: 8px;">{{ record.user.username }}</td>
-      <td style="border: 1px solid #ddd; padding: 8px;">{{ record.get_check_type_display }}</td>
-      <td style="border: 1px solid #ddd; padding: 8px;">{{ record.timestamp }}</td>
+      <td style="border: 1px solid #ddd; padding: 8px;">{{ user.first_name }}</td>
+      <td style="border: 1px solid #ddd; padding: 8px;">{{ user.username }}</td>
+      <td style="border: 1px solid #ddd; padding: 8px;">
+        <a href="{% url 'user_attendance' user.id %}" style="background-color: #2ecc71; color: white; padding: 6px 10px; border-radius: 4px; text-decoration: none;">
+          Cek Absensi
+        </a>
+      </td>
     </tr>
     {% empty %}
     <tr>
-        <td colspan="3" style="text-align:center; padding: 8px;">Belum ada data kehadiran.</td>
+      <td colspan="3" style="text-align:center; padding: 8px;">Tidak ada user ditemukan.</td>
     </tr>
     {% endfor %}
-</tbody>
+  </tbody>
 </table>
+
 <div style="text-align: center; margin-top: 30px;">
   <a href="{% url 'manage_users' %}" style="background-color: #3498db; color: white; padding: 10px 15px; border-radius: 5px; text-decoration: none;">
     👤 Kelola User

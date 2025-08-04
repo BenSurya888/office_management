@@ -5,224 +5,317 @@
   <meta charset="UTF-8">
   <title>{% block title %}My App{% endblock %}</title>
   <link rel="shortcut icon" href="{% static 'logo/favicon.ico' %}" type="image/x-icon">
-    <style>
-        body {
-            font-family: 'Segoe UI', sans-serif;
-            margin: 0;
-            padding: 0;
-            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
-            color: #fff;
-            min-height: 100vh;
-        }
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
 
-        .container {
-            max-width: 600px;
-            margin: 80px auto;
-            padding: 30px;
-            background: rgba(255, 255, 255, 0.06);
-            border-radius: 12px;
-            backdrop-filter: blur(10px);
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
-        }
+  <style>
+    * {
+      box-sizing: border-box;
+      transition: all 0.3s ease-in-out;
+    }
 
-        .theme-toggle {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            width: 55px;
-            height: 55px;
-            font-size: 24px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 20px;
-            border: 2px solid rgba(0, 255, 255, 0.3);
-            background: rgba(255, 255, 255, 0.1);
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3), 0 0 40px rgba(0, 255, 255, 0.15);
-            backdrop-filter: blur(10px);
-            color: white;
-            cursor: pointer;
-            z-index: 9999;
-            transition: all 0.3s ease;
-        }
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #0f141a, #1a222d, #263241);
+      color: #f3f3f3;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
 
-        .theme-toggle:hover {
-            transform: scale(1.1);
-            background: rgba(0, 255, 255, 0.2);
-            box-shadow: 0 0 30px rgba(0, 255, 255, 0.4), 0 0 50px rgba(0, 255, 255, 0.2);
-        }
+    .container {
+      max-width: 750px;
+      margin: 100px auto;
+      padding: 40px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 16px;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 0 40px rgba(77, 168, 218, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      animation: fadeSlideIn 0.8s ease-out forwards;
+    }
 
-        .light-mode {
-            background: linear-gradient(135deg, #ffffff, #e2e2e2);
-            color: #000;
-        }
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 55px;
+      height: 55px;
+      font-size: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      color: white;
+      cursor: pointer;
+      z-index: 9999;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.15);
+    }
 
-        .light-mode .container {
-            background: rgba(255, 255, 255, 0.9);
-            color: #000;
-        }
+    .theme-toggle:hover {
+      transform: scale(1.1);
+      background: rgba(77, 168, 218, 0.2);
+    }
 
-        .light-mode .theme-toggle {
-            background: rgba(0, 0, 0, 0.1);
-            color: #000;
-        }
+    .light-mode {
+      background: linear-gradient(135deg, #f0f2f5, #ffffff);
+      color: #222;
+    }
 
-        button.btn {
-            padding: 10px 20px;
-            background-color: #3498db;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-            margin-top: 10px;
-            transition: background-color 0.3s ease;
-        }
+    .light-mode .container {
+      background: #ffffff;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.05);
+      color: #111;
+    }
 
-        button.btn:hover {
-            background-color: #2980b9;
-        }
+    .light-mode .theme-toggle {
+      background: rgba(0, 0, 0, 0.08);
+      color: #111;
+    }
 
-        .alert {
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            font-weight: bold;
-        }
+    .btn, .logout-btn, .btn-del {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
 
-        .alert-success { background-color: #2ecc71; color: white; }
-        .alert-error { background-color: #e74c3c; color: white; }
-        .alert-warning { background-color: #f1c40f; color: black; }
-        .alert-info { background-color: #3498db; color: white; }
+    .btn {
+      background: #4da8da;
+      color: white;
+      box-shadow: 0 4px 12px rgba(77, 168, 218, 0.4);
+    }
 
-        .logout-btn {
-        background-color: #dc3545;
-        color: white;
-        padding: 10px 15px;
-        border-radius: 8px;
-        font-weight: bold;
-        text-decoration: none;
-        border: none;
-        transition: all 0.3s ease;
-        box-shadow: 0 0 15px rgba(220, 53, 69, 0.3);
-        }
+    .btn:hover {
+      background: #3992c6;
+      transform: translateY(-2px);
+    }
 
-        .logout-btn:hover {
-        transform: scale(1.08);
-        background-color: rgba(220, 53, 69, 0.9);
-        box-shadow: 0 0 25px rgba(220, 53, 69, 0.5);
-        }
+    .btn-del {
+      background: #e66b6b;
+      color: white;
+      box-shadow: 0 4px 12px rgba(230, 107, 107, 0.4);
+    }
 
-        .fixed-logout {
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        z-index: 1000;
-        }
-        .btn {
-        background-color: #3498db;
-        color: white;
-        padding: 10px 16px;
-        border-radius: 8px;
-        text-decoration: none;
-        font-weight: bold;
-        border: none;
-        transition: all 0.3s ease;
-        display: inline-block;
-        box-shadow: 0 0 15px rgba(52, 152, 219, 0.3);
-        }
+    .btn-del:hover {
+      background: #cc4d4d;
+    }
 
-        .btn:hover {
-        transform: scale(1.08);
-        background-color: #2980b9;
-        box-shadow: 0 0 25px rgba(52, 152, 219, 0.6);
-        }
-        .btn-del {
-        background-color: #ee0303;
-        color: white;
-        padding: 10px 16px;
-        border-radius: 8px;
-        text-decoration: none;
-        font-weight: bold;
-        border: none;
-        transition: all 0.3s ease;
-        display: inline-block;
-        box-shadow: 0 0 15px rgb(158, 9, 9)
-        }
+    .logout-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #ff4d4d;
+      color: white;
+      box-shadow: 0 4px 15px rgba(255, 77, 77, 0.3);
+    }
 
-        .btn-del:hover {
-        transform: scale(1.08);
-        background-color: #ee0303;
-        box-shadow: 0 0 25px rgb(158, 9, 9);
-        }
+    .logout-btn:hover {
+      background-color: #e63946;
+      transform: scale(1.05);
+    }
 
-        table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 20px;
-        }
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeInAlert 0.6s ease forwards;
+      animation-delay: 0.2s;
+    }
 
-        th, td {
-        text-align: center;
-        padding: 12px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-        }
+    .alert-success { background: #2ecc71; color: white; }
+    .alert-error   { background: #e74c3c; color: white; }
+    .alert-warning { background: #f39c12; color: black; }
+    .alert-info    { background: #3498db; color: white; }
 
-        a.edit-link {
-        color: #2980b9;
-        font-weight: bold;
-        }
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+    }
 
-        a.edit-link:hover {
-        text-decoration: underline;
-        }
+    th, td {
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
 
-        a.delete-link {
-        color: #e74c3c;
-        font-weight: bold;
-        }
+    .light-mode th, .light-mode td {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
 
-        a.delete-link:hover {
-        text-decoration: underline;
-        }
+    a.edit-link, a.delete-link {
+      font-weight: bold;
+      text-decoration: none;
+    }
 
+    a.edit-link {
+      color: #4da8da;
+    }
 
+    a.delete-link {
+      color: #e74c3c;
+    }
 
-    </style>
+    a.edit-link:hover,
+    a.delete-link:hover {
+      text-decoration: underline;
+    }
+
+    .fade-slide {
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeSlideIn 0.8s ease-out forwards;
+    }
+
+    @keyframes fadeSlideIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInAlert {
+      to {
+        opacity: 1;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+    }
+
+    .light-mode ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.2);
+    }
+    .attendance-item {
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 12px;
+  margin: 10px auto;
+  max-width: 500px;
+  border-radius: 6px;
+  cursor: pointer;
+  background-color: rgba(255, 255, 255, 0.07);
+  transition: all 0.3s ease;
+  color: inherit;
+}
+
+.light-mode .attendance-item {
+  background-color: #f8f9fa;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  color: #222;
+}
+
+.attendance-item:hover {
+  transform: scale(1.01);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.details {
+  display: none;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 5px;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.light-mode .details {
+  background-color: #e9ecef;
+}
+
+.check-column {
+  display: inline-block;
+  width: 48%;
+  text-align: center;
+}
+
+.check-label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.check-time {
+  font-size: 1.2em;
+  color: #4da8da;
+}
+
+.select-range {
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: none;
+  background-color: #ddd;
+  font-weight: 500;
+}
+
+.light-mode .select-range {
+  background-color: #f8f9fa;
+  color: #333;
+}
+
+.dark-mode .select-range {
+  background-color: #444;
+  color: #f1f1f1;
+}
+
+  </style>
 </head>
 <body>
-    <a href="{% url 'login' %}" class="logout-btn fixed-logout">Logout</a>
+  <a href="{% url 'login' %}" class="logout-btn">Logout</a>
 
-    <button id="theme-toggle" class="theme-toggle" title="Toggle Theme">🌙</button>
+  <button id="theme-toggle" class="theme-toggle" title="Toggle Theme">🌙</button>
 
-    <div class="container">
-        {% if messages %}
-          {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
-          {% endfor %}
-        {% endif %}
+  <div class="container fade-slide">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
 
-        {% block content %}{% endblock %}
-    </div>
+    {% block content %}{% endblock %}
+  </div>
 
-    <script>
-        const body = document.body;
-        const toggle = document.getElementById('theme-toggle');
-        if (localStorage.getItem('theme') === 'light') {
-            body.classList.add('light-mode');
-            toggle.textContent = '🌞';
-        }
+  <script>
+    const body = document.body;
+    const toggle = document.getElementById('theme-toggle');
 
-        toggle.addEventListener('click', () => {
-            body.classList.toggle('light-mode');
-            const isLight = body.classList.contains('light-mode');
-            toggle.textContent = isLight ? '🌞' : '🌙';
-            if (isLight) {
-                localStorage.setItem('theme', 'light');
-            } else {
-                localStorage.removeItem('theme');
-            }
-        });
-    </script>
+    const setTheme = (light = false) => {
+      if (light) {
+        body.classList.add('light-mode');
+        toggle.textContent = '🌞';
+        localStorage.setItem('theme', 'light');
+      } else {
+        body.classList.remove('light-mode');
+        toggle.textContent = '🌙';
+        localStorage.removeItem('theme');
+      }
+    };
+
+    if (localStorage.getItem('theme') === 'light') setTheme(true);
+
+    toggle.addEventListener('click', () => {
+      const light = !body.classList.contains('light-mode');
+      setTheme(light);
+    });
+    function toggleDetails(item) {
+    const detail = item.querySelector(".details");
+    detail.style.display = detail.style.display === "block" ? "none" : "block";
+  }
+  </script>
 </body>
 </html>

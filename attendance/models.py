@@ -9,7 +9,7 @@ class Attendance(models.Model):
 
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     check_type = models.CharField(max_length=3, choices=CHECK_TYPE_CHOICES)
-    timestamp = models.DateTimeField(auto_now_add=True)
+    timestamp = models.DateTimeField()
     success = models.BooleanField(default=True)
     error_message = models.TextField(blank=True, null=True)
 
@@ -47,7 +47,7 @@ class AttendanceLog(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     action = models.CharField(max_length=20)
     result = models.CharField(max_length=10, choices=[('SUCCESS', 'Success'), ('FAILED', 'Failed')])
-    timestamp = models.DateTimeField(auto_now_add=True)
+    timestamp = models.DateTimeField()
 
     class Meta:
         indexes = [

@@ -10,8 +10,11 @@
 <p><strong>Check In:</strong> {{ record.check_in|default:"-" }}</p>
   <p><strong>Check Out:</strong> {{ record.check_out|default:"-" }}</p>
 {% endif %}
-<h2>{{ request.user.get_full_name }}</h2>
 <p>{{ now|date:"l, d F Y" }} | {{ now|time:"H:i:s" }}</p>
+<!-- Button for HR -->
+{% if request.user.is_staff %}
+    <a href="{% url 'hr_dashboard' %}" class="btn">Dashboard Karyawan</a>
+{% endif %}
 
 <!-- Tombol Check In -->
 {% if show_check_in %}

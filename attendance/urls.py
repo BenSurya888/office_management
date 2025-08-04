@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import dashboard, check_in, check_out, login_view, hr_dashboard, logout_view, manage_users, create_user, edit_user, delete_user
+from .views import dashboard, check_in, check_out, login_view, hr_dashboard, logout_view, manage_users, create_user, edit_user, delete_user,user_attendance
 
 urlpatterns = [
     path('', login_view, name='login'),
@@ -12,4 +12,5 @@ urlpatterns = [
     path('dashboard/hr/', hr_dashboard, name='hr_dashboard'),
     path('check-in/', check_in, name='check_in'),
     path('check-out/', check_out, name='check_out'),
+    path('dashboard/hr/users/<int:user_id>/attendance/', user_attendance, name='user_attendance'),
 ]
