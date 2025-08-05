@@ -8,17 +8,17 @@
   <table class="user-table">
     <thead>
       <tr>
-        <th>Nama</th>
-        <th>Username</th>
-        <th>Riwayat Absensi</th>
+        <th style="text-align: center;">Nama</th>
+        <th style="text-align: center;">Username</th>
+        <th style="text-align: right;">Riwayat Absensi</th>
       </tr>
     </thead>
     <tbody>
       {% for user in users %}
       <tr>
-        <td>{{ user.first_name }}</td>
-        <td>{{ user.username }}</td>
-        <td>
+        <td style="text-align: center;">{{ user.first_name }}</td>
+        <td style="text-align: center;">{{ user.username }}</td>
+        <td style="text-align: right;">
           <a href="{% url 'user_attendance' user.id %}" class="btn btn-check">
             Cek Absensi
           </a>
@@ -33,9 +33,16 @@
   </table>
 </div>
 
-<div class="button-center">
+<div class="button-row" style="display: flex; justify-content: space-between; margin-top: 20px;">
   <a href="{% url 'manage_users' %}" class="btn btn-manage">
     👤 Kelola User
   </a>
+  <a href="{% url 'report_absen' %}" class="btn btn-report">
+    📊 Report Absen
+  </a>
+    <a href="{% url 'kelola_cuti' %}" class="btn btn-warning">
+    🗓️ Persetujuan Cuti
+  </a>
 </div>
+
 {% endblock %}

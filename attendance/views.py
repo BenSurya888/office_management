@@ -8,21 +8,71 @@ from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from django.apps import apps
 from django.utils import timezone
-from datetime import time
+from datetime import time, timedelta
 from collections import defaultdict
 from .models import LoginAttempt
-
 
 # Cek apakah user adalah HR
 def is_hr(user):
     return user.is_staff
+
+# ========== REPORT ABSEN GLOBAL ==========
+
+@login_required
+@user_passes_test(is_hr)
+def report_absen(request):
+    Attendance = apps.get_model('attendance', 'Attendance')
+    User = apps.get_model('auth', 'User')
+    users = User.objects.filter(is_superuser=False, is_staff=False)
+
+    today = timezone.localdate()
+    start_date = today - timedelta(days=90)
+
+    all_dates = [
+        start_date + timedelta(days=i)
+        for i in range((today - start_date).days + 1)
+        if (start_date + timedelta(days=i)).weekday() < 5
+    ]
+
+    # Group by month (key = "2025-08", label = "August 2025")
+    grouped_by_month = defaultdict(list)
+    month_labels = {}
+
+    for date in all_dates:
+        key = date.strftime("%Y-%m")
+        label = date.strftime("%B %Y")
+        grouped_by_month[key].append(date)
+        month_labels[key] = label
+
+    selected_month = request.GET.get('month')
+    selected_dates = []
+    alpha_data = []
+
+    if selected_month and selected_month in grouped_by_month:
+        selected_dates = grouped_by_month[selected_month]
+        for date in sorted(selected_dates, reverse=True):
+            alpha_users = []
+            for user in users:
+                has_in = Attendance.objects.filter(user=user, timestamp__date=date, check_type='IN', success=True).exists()
+                has_out = Attendance.objects.filter(user=user, timestamp__date=date, check_type='OUT', success=True).exists()
+                if not has_in and not has_out:
+                    alpha_users.append(user)
+            if alpha_users:
+                alpha_data.append((date, alpha_users))
+
+    return render(request, 'attendance/report_absen.html', {
+        'month_labels': month_labels,
+        'selected_month': selected_month,
+        'alpha_data': alpha_data,
+    })
+
 
 # ========== DASHBOARD HR ==========
 
 @login_required
 @user_passes_test(is_hr)
 def hr_dashboard(request):
-    users = User.objects.filter(is_superuser=False)
+    users = User.objects.filter(is_superuser=False, is_staff=False)
     return render(request, 'attendance/hr_dashboard.html', {'users': users})
 
 @login_required
@@ -57,6 +107,9 @@ def user_attendance(request, user_id):
 
     formatted_attendance = []
     for date, times in sorted(attendance_by_date.items(), reverse=True):
+        if not times['IN'] and not times['OUT']:
+            continue  # Lewati hari alpha (tidak hadir)
+
         formatted_attendance.append((
             date,
             {
@@ -246,3 +299,55 @@ def delete_user(request, user_id):
         user.delete()
         return redirect('manage_users')
     return render(request, 'attendance/confirm_delete.html', {'user': user})
+# ========== CUTI ==========
+
+from .models import LeaveRequest  # pastikan model LeaveRequest sudah ada
+from .forms import LeaveRequestForm  # form juga harus dibuat
+
+@login_required
+def ajukan_cuti(request):
+    if request.method == 'POST':
+        form = LeaveRequestForm(request.POST)
+        if form.is_valid():
+            cuti = form.save(commit=False)
+            cuti.user = request.user
+            cuti.save()
+            messages.success(request, "Pengajuan cuti berhasil dikirim.")
+            return redirect('riwayat_cuti')
+    else:
+        form = LeaveRequestForm()
+    return render(request, 'attendance/ajukan_cuti.html', {'form': form})
+
+@login_required
+def riwayat_cuti(request):
+    data = LeaveRequest.objects.filter(user=request.user).order_by('-created_at')
+    return render(request, 'attendance/riwayat_cuti.html', {'data': data})
+
+@login_required
+@user_passes_test(is_hr)
+def kelola_cuti(request):
+    daftar = LeaveRequest.objects.all().order_by('-created_at')
+    return render(request, 'attendance/kelola_cuti.html', {'daftar': daftar})
+
+@login_required
+@user_passes_test(is_hr)
+def konfirmasi_cuti(request, pk, action):
+    cuti = get_object_or_404(LeaveRequest, pk=pk)
+    if action == 'approve':
+        cuti.status = 'approved'
+        messages.success(request, f"Cuti {cuti.user.username} disetujui.")
+    elif action == 'reject':
+        cuti.status = 'rejected'
+        messages.warning(request, f"Cuti {cuti.user.username} ditolak.")
+    cuti.save()
+    return redirect('kelola_cuti')
+
+@login_required
+@user_passes_test(is_hr)
+def kelola_cuti(request):
+    daftar = LeaveRequest.objects.all().order_by('-created_at')
+    jumlah_pending = LeaveRequest.objects.filter(status='pending').count()
+    return render(request, 'attendance/kelola_cuti.html', {
+        'daftar': daftar,
+        'jumlah_pending': jumlah_pending,
+    })

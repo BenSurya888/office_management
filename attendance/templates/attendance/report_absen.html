@@ -1,0 +1,56 @@
+{% extends "attendance/base.html" %}
+{% block title %}Absen Report | Rurb{% endblock %}
+
+{% block content %}
+<h2 style="text-align: center;">ABSEN REPORT</h2>
+
+<!-- Filter per Bulan -->
+<div class="filter-wrapper">
+  <form id="filterForm" method="get">
+    <label for="month" class="filter-label">Pilih Bulan:</label>
+    <select name="month" id="month" class="filter-select" onchange="document.getElementById('filterForm').submit();">
+      {% for key, label in month_labels.items %}
+        <option value="{{ key }}" {% if selected_month == key %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<!-- List tanggal & user alpha -->
+<div class="attendance-list">
+  {% for date, users in alpha_data %}
+    <div class="attendance-row" onclick="toggleRow(this)">
+      <div class="date-box">
+        {{ date|date:"d M Y" }}
+      </div>
+      <div class="detail-box">
+        {% if users %}
+  <div class="detail-shape">
+    {% for user in users %}
+      <div class="check-section">
+        <div class="label">{{ user.first_name }}</div>
+        <div class="value">{{ user.username }}</div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>Tidak ada yang alpha</p>
+{% endif %}
+      </div>
+    </div>
+  {% empty %}
+    <p style="text-align:center;">Tidak ada data alpha untuk bulan ini.</p>
+  {% endfor %}
+</div>
+
+<div style="text-align: center; margin-top: 30px;">
+  <a href="{% url 'hr_dashboard' %}" class="btn">← Kembali ke Dashboard HR</a>
+</div>
+
+<script>
+function toggleRow(row) {
+  document.querySelectorAll('.attendance-row').forEach(r => r.classList.remove('active'));
+  row.classList.add('active');
+}
+</script>
+{% endblock %}

@@ -15,7 +15,7 @@ class Command(BaseCommand):
 
     def handle(self, *args, **kwargs):
         # Hapus semua user biasa & absensi
-        User.objects.exclude(is_superuser=True).delete()
+        User.objects.exclude(is_superuser=True).exclude(is_staff=True).delete()
         Attendance.objects.all().delete()
 
         # Ambil rentang waktu dari settings
@@ -40,7 +40,7 @@ class Command(BaseCommand):
             today - timedelta(days=offset)
             for offset in range(1, 91)
             if (today - timedelta(days=offset)).weekday() < 5  # 0=Mon ... 4=Fri
-        ]  # Ambil 30 tanggal weekday terbaru (tidak diacak)
+        ]
 
         # Buat 10 user dummy
         for i in range(10):
@@ -56,8 +56,12 @@ class Command(BaseCommand):
             )
             self.stdout.write(self.style.SUCCESS(f'✅ Created user: {username}'))
 
-            # Buat data kehadiran 30 hari kerja terakhir
+            # Buat data kehadiran dengan kemungkinan alpha
             for date in weekday_dates:
+                # 20% kemungkinan user tidak hadir (alpha)
+                if fake.random_int(1, 100) <= 20:
+                    continue  # Lewati tanggal ini → dianggap alpha
+
                 check_in_time = random_datetime_on(date, check_in_start, check_in_end)
                 check_out_time = random_datetime_on(date, check_out_start, check_out_end)
 

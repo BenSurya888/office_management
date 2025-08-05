@@ -4,17 +4,18 @@
 {% block content %}
 <h2>Halo, {{ request.user.username }}</h2>
 <p>Hari ini: {{ now|date:"l, d F Y" }}</p>
-<p>Jam sekarang: {{ now|time:"H:i:s" }}</p>
+<p>Sekarang jam: {{ now|time:"H:i:s" }}</p>
 
 {% if record %}
-<p><strong>Check In:</strong> {{ record.check_in|default:"-" }}</p>
+  <p><strong>Check In:</strong> {{ record.check_in|default:"-" }}</p>
   <p><strong>Check Out:</strong> {{ record.check_out|default:"-" }}</p>
 {% endif %}
-<p>{{ now|date:"l, d F Y" }} | {{ now|time:"H:i:s" }}</p>
-<!-- Button for HR -->
-{% if request.user.is_staff %}
-    <a href="{% url 'hr_dashboard' %}" class="btn">Dashboard Karyawan</a>
+
+<!-- Tombol HR -->
+{% if user.is_staff %}
+  <a href="{% url 'hr_dashboard' %}" class="btn">Dashboard Karyawan</a>
 {% endif %}
+
 
 <!-- Tombol Check In -->
 {% if show_check_in %}
@@ -22,41 +23,51 @@
     {% csrf_token %}
     <button type="submit" class="btn">Check In</button>
   </form>
-  {% endif %}
-  <!-- Tombol Check Out -->
-  {% if show_check_out %}
-    <form method="post" action="{% url 'check_out' %}">
-      {% csrf_token %}
-      <button type="submit" class="btn">Check Out</button>
-    </form>
-    {% endif %}
+{% endif %}
+
+<!-- Tombol Check Out -->
+{% if show_check_out %}
+  <form method="post" action="{% url 'check_out' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn">Check Out</button>
+  </form>
+{% endif %}
 
 <hr>
 <h3 style="text-align: center;">Riwayat Kehadiran</h3>
 <table>
-<thead>
-  <tr>
-    <th style="padding: 10px 70px; text-align: center;">Tanggal</th>
-    <th style="padding: 10px 70px; text-align: center;">Jenis</th>
-    <th style="padding: 10px 70px; text-align: center;">Waktu</th>
-  </tr>
-</thead>
-<tbody>
-  {% for record in history %}
-  <tr>
-    <td style="padding: 5px 60px;">{{ record.timestamp|date:"Y-m-d" }}</td>
-    <td style="padding: 5px 60px;">{{ record.get_check_type_display }}</td>
-    <td style="padding: 5px 60px;">{{ record.timestamp|time:"H:i:s" }}</td>
-  </tr>
-  {% empty %}
-  <tr>
-    <td colspan="3" style="padding: 10px 20px;">Belum ada riwayat absensi.</td>
-  </tr>
-  {% endfor %}
-</tbody>
-
-
+  <thead>
+    <tr>
+      <th style="padding: 10px 70px; text-align: center;">Tanggal</th>
+      <th style="padding: 10px 70px; text-align: center;">Jenis</th>
+      <th style="padding: 10px 70px; text-align: center;">Waktu</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for record in history %}
+      <tr>
+        <td style="padding: 5px 60px;">{{ record.timestamp|date:"Y-m-d" }}</td>
+        <td style="padding: 5px 60px;">{{ record.get_check_type_display }}</td>
+        <td style="padding: 5px 60px;">{{ record.timestamp|time:"H:i:s" }}</td>
+      </tr>
+    {% empty %}
+      <tr>
+        <td colspan="3" style="padding: 10px 20px;">Belum ada riwayat absensi.</td>
+      </tr>
+    {% endfor %}
+  </tbody>
 </table>
-{%endblock%}
+
+<hr>
+
+<!-- ✅ Menu Pengajuan Cuti -->
+{% if not user.is_staff %}
+  <h3 style="text-align: center;">Pengajuan Cuti</h3>
+  <div style="text-align: center; margin-top: 10px;">
+    <a href="{% url 'ajukan_cuti' %}" class="btn btn-outline-primary" style="margin-right: 10px;">📝 Ajukan Cuti</a>
+    <a href="{% url 'riwayat_cuti' %}" class="btn btn-outline-secondary">📋 Riwayat Cuti</a>
+  </div>
+{% endif %}
 
 
+{% endblock %}
