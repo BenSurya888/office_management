@@ -10,7 +10,7 @@
     <label for="month" class="filter-label">Pilih Bulan:</label>
     <select name="month" id="month" class="filter-select" onchange="document.getElementById('filterForm').submit();">
       {% for key, label in month_labels.items %}
-        <option value="{{ key }}" {% if selected_month == key %}selected{% endif %}>{{ label }}</option>
+      <option value="{{ key }}" {% if selected_month == key %}selected{% endif %}>{{ label }}</option>
       {% endfor %}
     </select>
   </form>
@@ -19,27 +19,27 @@
 <!-- List tanggal & user alpha -->
 <div class="attendance-list">
   {% for date, users in alpha_data %}
-    <div class="attendance-row" onclick="toggleRow(this)">
-      <div class="date-box">
-        {{ date|date:"d M Y" }}
-      </div>
-      <div class="detail-box">
-        {% if users %}
-  <div class="detail-shape">
-    {% for user in users %}
-      <div class="check-section">
-        <div class="label">{{ user.first_name }}</div>
-        <div class="value">{{ user.username }}</div>
-      </div>
-    {% endfor %}
-  </div>
-{% else %}
-  <p>Tidak ada yang alpha</p>
-{% endif %}
-      </div>
+  <div class="attendance-row" onclick="toggleRow(this)">
+    <div class="date-box">
+      {{ date|date:"d M Y" }}
     </div>
+    <div class="detail-box">
+      {% if users %}
+      <div class="detail-shape">
+        {% for user in users %}
+        <div class="check-section">
+          <div class="label">{{ user.first_name }}</div>
+          <div class="value">{{ user.username }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p>Tidak ada yang alpha</p>
+      {% endif %}
+    </div>
+  </div>
   {% empty %}
-    <p style="text-align:center;">Tidak ada data alpha untuk bulan ini.</p>
+  <p style="text-align:center;">Tidak ada data alpha untuk bulan ini.</p>
   {% endfor %}
 </div>
 
@@ -48,9 +48,9 @@
 </div>
 
 <script>
-function toggleRow(row) {
-  document.querySelectorAll('.attendance-row').forEach(r => r.classList.remove('active'));
-  row.classList.add('active');
-}
+  function toggleRow(row) {
+    document.querySelectorAll('.attendance-row').forEach(r => r.classList.remove('active'));
+    row.classList.add('active');
+  }
 </script>
 {% endblock %}

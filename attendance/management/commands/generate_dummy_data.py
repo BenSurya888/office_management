@@ -8,10 +8,11 @@ from django.conf import settings
 import pytz
 
 fake = Faker()
-JAKARTA = pytz.timezone('Asia/Jakarta')
+JAKARTA = pytz.timezone("Asia/Jakarta")
+
 
 class Command(BaseCommand):
-    help = 'Generate dummy users and attendance records (hanya hari kerja)'
+    help = "Generate dummy users and attendance records (hanya hari kerja)"
 
     def handle(self, *args, **kwargs):
         # Hapus semua user biasa & absensi
@@ -45,16 +46,13 @@ class Command(BaseCommand):
         # Buat 10 user dummy
         for i in range(10):
             name = fake.name()
-            username = f'user{i+1}'
-            email = f'{username}@example.com'
-            password = 'password123'
+            username = f"user{i+1}"
+            email = f"{username}@example.com"
+            password = "password123"
             user = User.objects.create_user(
-                username=username,
-                email=email,
-                password=password,
-                first_name=name
+                username=username, email=email, password=password, first_name=name
             )
-            self.stdout.write(self.style.SUCCESS(f'✅ Created user: {username}'))
+            self.stdout.write(self.style.SUCCESS(f"✅ Created user: {username}"))
 
             # Buat data kehadiran dengan kemungkinan alpha
             for date in weekday_dates:
@@ -63,27 +61,21 @@ class Command(BaseCommand):
                     continue  # Lewati tanggal ini → dianggap alpha
 
                 check_in_time = random_datetime_on(date, check_in_start, check_in_end)
-                check_out_time = random_datetime_on(date, check_out_start, check_out_end)
+                check_out_time = random_datetime_on(
+                    date, check_out_start, check_out_end
+                )
 
                 Attendance.objects.create(
-                    user=user,
-                    check_type='IN',
-                    timestamp=check_in_time,
-                    success=True
+                    user=user, check_type="IN", timestamp=check_in_time, success=True
                 )
                 Attendance.objects.create(
-                    user=user,
-                    check_type='OUT',
-                    timestamp=check_out_time,
-                    success=True
+                    user=user, check_type="OUT", timestamp=check_out_time, success=True
                 )
 
         # Tambahkan akun HR jika belum ada
-        if not User.objects.filter(username='admin').exists():
+        if not User.objects.filter(username="admin").exists():
             hr = User.objects.create_user(
-                username='admin',
-                password='admin',
-                first_name='Admin'
+                username="admin", password="admin", first_name="Admin"
             )
             hr.is_staff = True
             hr.save()

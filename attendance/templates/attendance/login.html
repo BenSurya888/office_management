@@ -1,6 +1,7 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <title>Login | Rurb</title>
@@ -34,13 +35,41 @@
       animation: float 25s ease-in-out infinite alternate;
     }
 
-    .shape1 { width: 400px; height: 400px; background: #f57c00; top: 10%; left: 15%; animation-delay: 0s; }
-    .shape2 { width: 300px; height: 300px; background: #fbb13c; bottom: 10%; left: 10%; animation-delay: 5s; }
-    .shape3 { width: 350px; height: 350px; background: #ff9e00; top: 30%; right: 10%; animation-delay: 10s; }
+    .shape1 {
+      width: 400px;
+      height: 400px;
+      background: #f57c00;
+      top: 10%;
+      left: 15%;
+      animation-delay: 0s;
+    }
+
+    .shape2 {
+      width: 300px;
+      height: 300px;
+      background: #fbb13c;
+      bottom: 10%;
+      left: 10%;
+      animation-delay: 5s;
+    }
+
+    .shape3 {
+      width: 350px;
+      height: 350px;
+      background: #ff9e00;
+      top: 30%;
+      right: 10%;
+      animation-delay: 10s;
+    }
 
     @keyframes float {
-      from { transform: scale(1) translateY(0); }
-      to { transform: scale(1.1) translateY(-30px); }
+      from {
+        transform: scale(1) translateY(0);
+      }
+
+      to {
+        transform: scale(1.1) translateY(-30px);
+      }
     }
 
     .login-container {
@@ -62,8 +91,15 @@
     }
 
     @keyframes floating {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
     }
 
     h2 {
@@ -79,14 +115,14 @@
       margin-bottom: 15px;
       border: none;
       border-radius: 10px;
-      background: rgba(255,255,255,0.1);
+      background: rgba(255, 255, 255, 0.1);
       color: #fff;
       outline: none;
       transition: 0.3s;
     }
 
     input:focus {
-      background: rgba(255,255,255,0.2);
+      background: rgba(255, 255, 255, 0.2);
       box-shadow: 0 0 10px #f57c00;
     }
 
@@ -111,8 +147,8 @@
       position: fixed;
       top: 20px;
       right: 20px;
-      background: rgba(255,255,255,0.1);
-      border: 2px solid rgba(255,255,255,0.2);
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.2);
       backdrop-filter: blur(10px);
       color: white;
       border-radius: 50%;
@@ -141,7 +177,7 @@
       background: rgba(255, 255, 255, 0.9);
       color: black;
       border-color: rgba(0, 0, 0, 0.1);
-      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
     }
 
     .light-mode input {
@@ -173,6 +209,7 @@
     }
   </style>
 </head>
+
 <body>
   <div class="background-shapes">
     <div class="shape1"></div>
@@ -184,11 +221,11 @@
     {% csrf_token %}
     <img src="{% static 'logo/rurb.png' %}" alt="Rurb Logo" />
     <h2>Login</h2>
-    
+
     {% if error %}
-      <p class="error">{{ error }}</p>
+    <p class="error">{{ error }}</p>
     {% endif %}
-    
+
     <input type="text" name="username" placeholder="Username" required />
     <input type="password" name="password" placeholder="Password" required />
     <button type="submit" style="color: #fff;">Login</button>
@@ -217,4 +254,5 @@
     });
   </script>
 </body>
+
 </html>

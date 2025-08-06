@@ -1,0 +1,62 @@
+{% extends "attendance/base.html" %} {% block title %}Pengajuan
+Cuti/Lembur{%endblock %} {% block content %}
+<div class="form-container">
+  <h2 class="form-title">Pengajuan Cuti / Lembur</h2>
+
+  <form method="post">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label for="id_leave_type"> Jenis Pengajuan</label>
+      {{ form.leave_type }}
+    </div>
+
+    <div class="form-group">
+      <label for="id_start_date">Mulai Tanggal : </label>
+      {{ form.start_date }}
+    </div>
+
+    <div class="form-group">
+      <label for="id_end_date">Sampai Tanggal : </label>
+      {{ form.end_date }}
+    </div>
+
+    <div class="form-group time-group" style="display: none">
+      <label for="id_start_time">Dari Jam : </label>
+      {{ form.start_time }}
+    </div>
+
+    <div class="form-group time-group" style="display: none">
+      <label for="id_end_time">Sampai Jam : </label>
+      {{ form.end_time }}
+    </div>
+
+    <div class="form-group">
+      <label for="id_reason">Alasan : </label>
+      {{ form.reason }}
+    </div>
+
+    <div class="form-group" style="text-align: center">
+      <button type="submit" class="btn-submit">Kirim Pengajuan</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const leaveType = document.getElementById("id_leave_type");
+    const timeFields = document.querySelectorAll(".time-group");
+
+    function toggleTimeFields() {
+      if (leaveType.value === "lembur") {
+        timeFields.forEach((el) => (el.style.display = "block"));
+      } else {
+        timeFields.forEach((el) => (el.style.display = "none"));
+      }
+    }
+
+    leaveType.addEventListener("change", toggleTimeFields);
+    toggleTimeFields();
+  });
+</script>
+{% endblock %}

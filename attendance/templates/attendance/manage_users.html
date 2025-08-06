@@ -1,8 +1,6 @@
-{% extends "attendance/base.html" %}
-{% block title %}Kelola User | Rurb{% endblock %}
-{% block content %}
-<h2 style="text-align: center;">Kelola Pengguna</h2>
-
+{% extends "attendance/base.html" %} {% block title %}Kelola User | Rurb
+{%endblock %} {% block content %}
+<h2 style="text-align: center">Kelola Pengguna</h2>
 
 <table>
   <thead>
@@ -25,7 +23,7 @@
     {% endfor %}
   </tbody>
 </table>
-<div style="text-align: center; margin-top: 30px ;">
+<div style="text-align: center; margin-top: 30px">
   <a href="{% url 'create_user' %}" class="btn">➕ Tambah User</a>
 </div>
 {% endblock %}

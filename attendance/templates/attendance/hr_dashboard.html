@@ -4,13 +4,13 @@
 {% block content %}
 <h2 class="dashboard-title">Dashboard HR - Pemantauan Kehadiran</h2>
 
-<div class="table-container">
+<div class="table-container" style="max-width: 100%;">
   <table class="user-table">
     <thead>
       <tr>
         <th style="text-align: center;">Nama</th>
         <th style="text-align: center;">Username</th>
-        <th style="text-align: right;">Riwayat Absensi</th>
+        <th style="text-align: center;">Riwayat Absensi</th>
       </tr>
     </thead>
     <tbody>
@@ -18,9 +18,9 @@
       <tr>
         <td style="text-align: center;">{{ user.first_name }}</td>
         <td style="text-align: center;">{{ user.username }}</td>
-        <td style="text-align: right;">
+        <td style="text-align: center;">
           <a href="{% url 'user_attendance' user.id %}" class="btn btn-check">
-            Cek Absensi
+            🔍 Cek Absensi
           </a>
         </td>
       </tr>
@@ -33,16 +33,44 @@
   </table>
 </div>
 
-<div class="button-row" style="display: flex; justify-content: space-between; margin-top: 20px;">
+<!-- Tombol Navigasi Bawah -->
+<div class="button-row" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px;">
   <a href="{% url 'manage_users' %}" class="btn btn-manage">
     👤 Kelola User
   </a>
-  <a href="{% url 'report_absen' %}" class="btn btn-report">
+  <a href="{% url 'report_absen' %}" class="btn btn-manage">
     📊 Report Absen
   </a>
-    <a href="{% url 'kelola_cuti' %}" class="btn btn-warning">
-    🗓️ Persetujuan Cuti
+  <a href="{% url 'kelola_cuti' %}" class="btn btn-manage">
+    🗓️ Kelola Cuti & Lembur
   </a>
 </div>
+<h3 class="mb-3 mt-4">Tambah Hari Libur</h3>
+<form method="post" action="{% url 'tambah_libur' %}">
+  {% csrf_token %}
+  <div class="form-group mb-3">
+    <label for="tanggal">Tanggal:</label>
+    <input type="date" class="form-control" id="tanggal" name="tanggal" required>
+  </div>
+
+  <div class="form-group mb-3">
+    <label for="keterangan">Keterangan:</label>
+    <input type="text" class="form-control" id="keterangan" name="keterangan" placeholder="Contoh: Hari Kemerdekaan"
+      required>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Simpan</button>
+</form>
+
+<hr>
+
+<h4>Daftar Hari Libur</h4>
+<ul>
+  {% for libur in daftar_libur %}
+  <li>{{ libur.tanggal }} - {{ libur.keterangan }}</li>
+  {% empty %}
+  <li>Belum ada hari libur yang tercatat.</li>
+  {% endfor %}
+</ul>
 
 {% endblock %}
