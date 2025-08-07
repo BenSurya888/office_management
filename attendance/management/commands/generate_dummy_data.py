@@ -15,11 +15,9 @@ class Command(BaseCommand):
     help = "Generate dummy users and attendance records (hanya hari kerja)"
 
     def handle(self, *args, **kwargs):
-        # Hapus semua user biasa & absensi
         User.objects.exclude(is_superuser=True).exclude(is_staff=True).delete()
         Attendance.objects.all().delete()
 
-        # Ambil rentang waktu dari settings
         check_in_start, check_in_end = settings.CHECK_IN_TIME_RANGE
         check_out_start, check_out_end = settings.CHECK_OUT_TIME_RANGE
 
@@ -35,15 +33,13 @@ class Command(BaseCommand):
             dt_jakarta = JAKARTA.localize(dt_naive)
             return dt_jakarta.astimezone(dt_timezone.utc)
 
-        # Ambil 90 hari ke belakang (weekday only: Mon-Fri)
         today = timezone.localdate()
         weekday_dates = [
             today - timedelta(days=offset)
             for offset in range(1, 91)
-            if (today - timedelta(days=offset)).weekday() < 5  # 0=Mon ... 4=Fri
+            if (today - timedelta(days=offset)).weekday() < 5  
         ]
 
-        # Buat 10 user dummy
         for i in range(10):
             name = fake.name()
             username = f"user{i+1}"
@@ -54,11 +50,9 @@ class Command(BaseCommand):
             )
             self.stdout.write(self.style.SUCCESS(f"✅ Created user: {username}"))
 
-            # Buat data kehadiran dengan kemungkinan alpha
             for date in weekday_dates:
-                # 20% kemungkinan user tidak hadir (alpha)
                 if fake.random_int(1, 100) <= 20:
-                    continue  # Lewati tanggal ini → dianggap alpha
+                    continue  
 
                 check_in_time = random_datetime_on(date, check_in_start, check_in_end)
                 check_out_time = random_datetime_on(
@@ -72,7 +66,6 @@ class Command(BaseCommand):
                     user=user, check_type="OUT", timestamp=check_out_time, success=True
                 )
 
-        # Tambahkan akun HR jika belum ada
         if not User.objects.filter(username="admin").exists():
             hr = User.objects.create_user(
                 username="admin", password="admin", first_name="Admin"

@@ -1,83 +1,111 @@
-{% extends "attendance/base.html" %}
-{% block title %}Dashboard | Rurb{% endblock %}
-
-{% block content %}
-<h2 style="text-align: center;">Halo, {{ request.user.username }}</h2>
-<p style="text-align: center; font-size: 1.1em;">
-  Hari ini: {{ now|date:"l, d F Y" }}<br>
+{% extends "attendance/base.html" %} {% block title %}Dashboard |
+Rurb{%endblock%} {% block content %}
+<h2 style="text-align: center">Halo, {{ request.user.username }}</h2>
+<p style="text-align: center; font-size: 1.1em">
+  Hari ini: {{ now|date:"l, d F Y" }}<br />
   Sekarang jam: {{ now|time:"H:i:s" }}
 </p>
 
-<div style="text-align: center; margin: 20px 0;">
+<div style="text-align: center; margin: 20px 0">
   {% if record %}
   <p><strong>Check In:</strong> {{ record.check_in|default:"-" }}</p>
   <p><strong>Check Out:</strong> {{ record.check_out|default:"-" }}</p>
   {% endif %}
 </div>
 
-<!-- Tombol HR -->
 {% if user.is_staff %}
-<div style="text-align: center; margin-bottom: 20px;">
-  <a href="{% url 'hr_dashboard' %}" class="btn btn-manage">Dashboard Karyawan</a>
+<div style="text-align: center; margin-bottom: 20px">
+  <a href="{% url 'hr_dashboard' %}" class="btn btn-manage"
+    >Dashboard Karyawan</a
+  >
 </div>
 {% endif %}
 
-<!-- Tombol Check In / Check Out -->
-<div style="text-align: center; margin-bottom: 30px;">
+<div style="text-align: center; margin-bottom: 30px">
   {% if show_check_in %}
-  <form method="post" action="{% url 'check_in' %}" style="display: inline;">
+  <form method="post" action="{% url 'check_in' %}" style="display: inline">
     {% csrf_token %}
     <button type="submit" class="btn btn-check">✅ Check In</button>
   </form>
-  {% endif %}
-
-  {% if show_check_out %}
-  <form method="post" action="{% url 'check_out' %}" style="display: inline;">
+  {% endif %} {% if show_check_out %}
+  <form method="post" action="{% url 'check_out' %}" style="display: inline">
     {% csrf_token %}
     <button type="submit" class="btn btn-check">✅ Check Out</button>
   </form>
   {% endif %}
 </div>
 
-<hr>
+<hr />
 
-<h3 style="text-align: center; margin-top: 40px;">Riwayat Kehadiran</h3>
-<div class="table-container" style="overflow-x:auto; margin: 0 auto; max-width: 100%;">
+<h3 style="text-align: center; margin-top: 40px">Riwayat Kehadiran</h3>
+<div
+  class="table-container"
+  style="overflow-x: auto; margin: 0 auto; max-width: 100%"
+>
   <table class="user-table">
     <thead>
       <tr>
-        <th style="text-align: center;">Tanggal</th>
-        <th style="text-align: center;">Jenis</th>
-        <th style="text-align: center;">Waktu</th>
+        <th style="text-align: center">Tanggal</th>
+        <th style="text-align: center">Jenis</th>
+        <th style="text-align: center">Waktu</th>
       </tr>
     </thead>
     <tbody>
       {% for record in history %}
       <tr>
-        <td style="text-align: center;">{{ record.timestamp|date:"Y-m-d" }}</td>
-        <td style="text-align: center;">{{ record.get_check_type_display }}</td>
-        <td style="text-align: center;">{{ record.timestamp|time:"H:i:s" }}</td>
+        <td style="text-align: center">{{ record.timestamp|date:"Y-m-d" }}</td>
+        <td style="text-align: center">{{ record.get_check_type_display }}</td>
+        <td style="text-align: center">{{ record.timestamp|time:"H:i:s" }}</td>
       </tr>
       {% empty %}
       <tr>
-        <td colspan="3" style="text-align: center;">Belum ada riwayat absensi.</td>
+        <td colspan="3" style="text-align: center">
+          Belum ada riwayat absensi.
+        </td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
 
-<hr>
+<hr />
 
 {% if not user.is_staff %}
-<h3 style="text-align: center; margin-top: 40px;">Pengajuan Cuti & Lembur</h3>
-<div style="text-align: center; margin-top: 20px;">
-  <a href="{% url 'ajukan_cuti_lembur' %}" class="btn btn-manage" style="margin-right: 10px;">
+<h3 style="text-align: center; margin-top: 40px">Pengajuan Cuti & Lembur</h3>
+<div style="text-align: center; margin-top: 20px">
+  <a
+    href="{% url 'ajukan_cuti_lembur' %}"
+    class="btn btn-manage"
+    style="margin-right: 10px"
+  >
     📝 Ajukan Cuti / Lembur
   </a>
   <a href="{% url 'riwayat_cuti' %}" class="btn btn-manage">
     📋 Riwayat Cuti / Lembur
   </a>
 </div>
-{% endif %}
-{% endblock %}
+{% endif %} {% if daftar_libur %}
+<div class="card mt-4">
+  <div class="card-header">
+    <h3>Daftar Hari Libur Mendatang</h3>
+  </div>
+  <div class="card-body">
+    <ul class="list-group">
+      {% for libur in daftar_libur %}
+      <li class="list-group-item">
+        <div class="d-flex justify-content-between align-items-center">
+          <strong>{{ libur.nama }}</strong>
+          <span class="badge bg-info text-dark"
+            >{{ libur.tanggal|date:"D, d M Y" }}</span
+          >
+        </div>
+        {% if libur.keterangan %}
+        <div class="text-muted mt-1">{{ libur.keterangan }}</div>
+        {% endif %}
+      </li>
+
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %} {% endblock %}

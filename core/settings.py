@@ -63,7 +63,7 @@ TEMPLATES = [
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
-                "attendance.context_processors.jumlah_cuti_pending",
+                "attendance.context_processors.notif_pending_cuti",
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",

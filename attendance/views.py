@@ -1,3 +1,4 @@
+import requests
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_POST
@@ -8,20 +9,71 @@ from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from django.apps import apps
 from django.views.decorators.http import require_POST
-from datetime import time
+from datetime import time, datetime
+from django.shortcuts import redirect
+from .models import HariLibur
 from django.utils import timezone
 from datetime import time, timedelta
 from collections import defaultdict
 from .models import LoginAttempt
 
 
-# Cek apakah user adalah HR
 def is_hr(user):
     return user.is_staff
 
+@login_required
+@user_passes_test(lambda u: u.is_staff)
+def fetch_libur_api(request):
+    url = "https://api-harilibur.vercel.app/api"
+    try:
+        response = requests.get(url)
+        response.raise_for_status()
+        data = response.json()
 
-# ========== REPORT ABSEN GLOBAL ==========
+        inserted = 0
+        for item in data:
+            if item.get("is_national_holiday", False):
+                tanggal = datetime.strptime(item["holiday_date"], "%Y-%m-%d").date()
+                keterangan = item["holiday_name"]
 
+                _, created = HariLibur.objects.get_or_create(
+                    tanggal=tanggal, defaults={"keterangan": keterangan}
+                )
+                if created:
+                    inserted += 1
+
+        messages.success(request, f"{inserted} hari libur berhasil diimpor dari API.")
+    except Exception as e:
+        messages.error(request, f"Gagal mengambil data libur: {e}")
+
+    return redirect("hr_dashboard")
+
+@login_required
+@user_passes_test(lambda u: u.is_staff)
+def fetch_libur_api(request):
+    url = "https://api-harilibur.vercel.app/api"
+    try:
+        response = requests.get(url)
+        response.raise_for_status()
+        data = response.json()
+
+        inserted = 0
+        for item in data:
+            if item.get("is_national_holiday", False):
+                tanggal = datetime.strptime(item["holiday_date"], "%Y-%m-%d").date()
+                keterangan = item["holiday_name"]
+
+                _, created = HariLibur.objects.get_or_create(
+                    tanggal=tanggal, defaults={"keterangan": keterangan}
+                )
+                if created:
+                    inserted += 1
+
+        messages.success(request, f" hari libur berhasil diimpor dari API.")
+    except Exception as e:
+        messages.error(request, f"Gagal mengambil data libur: {e}")
+
+    return redirect("hr_dashboard")
 
 @login_required
 @user_passes_test(is_hr)
@@ -39,7 +91,6 @@ def report_absen(request):
         if (start_date + timedelta(days=i)).weekday() < 5
     ]
 
-    # Group by month (key = "2025-08", label = "August 2025")
     grouped_by_month = defaultdict(list)
     month_labels = {}
 
@@ -78,26 +129,24 @@ def report_absen(request):
         },
     )
 
-
-# ========== DASHBOARD HR ==========
-
-
 @login_required
 @user_passes_test(is_hr)
 def hr_dashboard(request):
+    pending_requests = LeaveRequest.objects.filter(status="pending").count()
     users = User.objects.filter(is_superuser=False, is_staff=False)
     HariLibur = apps.get_model("attendance", "HariLibur")
-    daftar_libur = HariLibur.objects.all().order_by("tanggal")
+    today = timezone.localdate()
+    daftar_libur = HariLibur.objects.filter(tanggal__gt=today).order_by("tanggal")
 
     return render(
         request,
         "attendance/hr_dashboard.html",
         {
             "users": users,
-            "daftar_libur": daftar_libur,  # ⬅️ INI WAJIB UNTUK TEMPLATE
+            "daftar_libur": daftar_libur,
+            "pending_requests": pending_requests,
         },
     )
-
 
 @login_required
 @user_passes_test(is_hr)
@@ -136,7 +185,7 @@ def user_attendance(request, user_id):
     formatted_attendance = []
     for date, times in sorted(attendance_by_date.items(), reverse=True):
         if not times["IN"] and not times["OUT"]:
-            continue  # Lewati hari alpha (tidak hadir)
+            continue  
 
         formatted_attendance.append(
             (
@@ -158,18 +207,6 @@ def user_attendance(request, user_id):
         },
     )
 
-
-# ========== DASHBOARD USER ==========
-
-from django.shortcuts import render, redirect
-from django.contrib.auth.decorators import login_required
-from django.utils import timezone
-from django.conf import settings
-from django.contrib import messages
-from django.apps import apps
-from datetime import time
-
-
 @login_required
 def dashboard(request):
     Attendance = apps.get_model("attendance", "Attendance")
@@ -180,13 +217,10 @@ def dashboard(request):
     current_time = now.time()
     today = now.date()
 
-    # Cek apakah weekend
-    is_weekend = today.weekday() in [5, 6]  # Sabtu/Minggu
+    is_weekend = today.weekday() in [5, 6]
 
-    # Cek apakah hari libur berdasarkan input HR
     is_custom_holiday = HariLibur.objects.filter(tanggal=today).exists()
 
-    # Cek apakah ada lembur yang disetujui hari ini
     has_overtime_approval = LeaveRequest.objects.filter(
         user=request.user,
         leave_type="lembur",
@@ -228,6 +262,10 @@ def dashboard(request):
         )
 
     history = Attendance.objects.filter(user=request.user).order_by("-timestamp")[:7]
+    daftar_libur = None
+
+    if not request.user.is_staff:
+        daftar_libur = HariLibur.objects.filter(tanggal__gte=today).order_by("tanggal")
 
     return render(
         request,
@@ -239,8 +277,22 @@ def dashboard(request):
             "show_check_in": show_check_in,
             "show_check_out": show_check_out,
             "history": history,
+            "daftar_libur": daftar_libur,
         },
     )
+
+
+def is_hr(user):
+    return user.is_staff
+
+
+@login_required
+@user_passes_test(is_hr)
+def delete_libur(request, pk):
+    libur = get_object_or_404(HariLibur, pk=pk)
+    libur.delete()
+    messages.success(request, "Hari libur berhasil dihapus.")
+    return redirect("hr_dashboard")
 
 
 @login_required
@@ -256,10 +308,6 @@ def tambah_libur(request):
         )
         messages.success(request, f"Hari libur tanggal {tanggal} berhasil disimpan.")
     return redirect("hr_dashboard")
-
-
-# ========== ABSENSI ACTION ==========
-
 
 @require_POST
 @login_required
@@ -285,7 +333,6 @@ def check_in(request):
         messages.success(request, "Check In berhasil!")
 
     return redirect("dashboard")
-
 
 @require_POST
 @login_required
@@ -317,10 +364,6 @@ def check_out(request):
 
     return redirect("dashboard")
 
-
-# ========== AUTH ==========
-
-
 def login_view(request):
     if request.method == "POST":
         username = request.POST["username"]
@@ -347,21 +390,15 @@ def login_view(request):
 
     return render(request, "attendance/login.html")
 
-
 def logout_view(request):
     logout(request)
     return render(request, "attendance/login.html")
-
-
-# ========== KELOLA USER HR ==========
-
 
 @login_required
 @user_passes_test(is_hr)
 def manage_users(request):
     users = User.objects.all()
     return render(request, "attendance/manage_users.html", {"users": users})
-
 
 @login_required
 @user_passes_test(is_hr)
@@ -393,7 +430,6 @@ def edit_user(request, user_id):
         request, "attendance/user_form.html", {"form": form, "action": "Edit"}
     )
 
-
 @login_required
 @user_passes_test(is_hr)
 def delete_user(request, user_id):
@@ -403,12 +439,8 @@ def delete_user(request, user_id):
         return redirect("manage_users")
     return render(request, "attendance/confirm_delete.html", {"user": user})
 
-
-# ========== CUTI ==========
-
-from .models import LeaveRequest  # pastikan model LeaveRequest sudah ada
-from .forms import LeaveRequestForm  # form juga harus dibuat
-
+from .models import LeaveRequest  
+from .forms import LeaveRequestForm  
 
 @login_required
 def ajukan_cuti_lembur(request):
@@ -433,13 +465,11 @@ def riwayat_cuti(request):
     data = LeaveRequest.objects.filter(user=request.user).order_by("-created_at")
     return render(request, "attendance/riwayat_cuti.html", {"data": data})
 
-
 @login_required
 @user_passes_test(is_hr)
 def kelola_cuti(request):
     daftar = LeaveRequest.objects.all().order_by("-created_at")
     return render(request, "attendance/kelola_cuti.html", {"daftar": daftar})
-
 
 @login_required
 @user_passes_test(is_hr)
@@ -453,7 +483,6 @@ def konfirmasi_cuti(request, pk, action):
         messages.warning(request, f"Cuti {cuti.user.username} ditolak.")
     cuti.save()
     return redirect("kelola_cuti")
-
 
 @login_required
 @user_passes_test(is_hr)

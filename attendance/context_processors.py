@@ -1,11 +1,10 @@
 # attendance/context_processors.py
 from attendance.models import LeaveRequest
 from django.contrib.auth.models import AnonymousUser
+from .models import LeaveRequest
 
-
-def jumlah_cuti_pending(request):
+def notif_pending_cuti(request):
     if request.user.is_authenticated and request.user.is_staff:
-        jumlah_cuti_pending = LeaveRequest.objects.filter(status="pending").count()
-    else:
-        jumlah_cuti_pending = 0
-    return {"jumlah_cuti_pending": jumlah_cuti_pending}
+        pending_count = LeaveRequest.objects.filter(status="pending").count()
+        return {"navbar_pending_count": pending_count}
+    return {"navbar_pending_count": 0}

@@ -76,8 +76,8 @@ class LeaveRequest(models.Model):
     )
     start_date = models.DateField()
     end_date = models.DateField()
-    start_time = models.TimeField(null=True, blank=True)  # untuk lembur
-    end_time = models.TimeField(null=True, blank=True)  # untuk lembur
+    start_time = models.TimeField(null=True, blank=True) 
+    end_time = models.TimeField(null=True, blank=True)  
     reason = models.TextField()
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="pending")
     created_at = models.DateTimeField(auto_now_add=True)

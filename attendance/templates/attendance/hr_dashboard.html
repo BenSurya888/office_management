@@ -1,24 +1,22 @@
-{% extends "attendance/base.html" %}
-{% block title %}HR Dashboard | Rurb{% endblock %}
-
-{% block content %}
+{% extends "attendance/base.html" %} {% block title %}HR Dashboard |
+Rurb{%endblock %} {% block content %}
 <h2 class="dashboard-title">Dashboard HR - Pemantauan Kehadiran</h2>
 
-<div class="table-container" style="max-width: 100%;">
+<div class="table-container" style="max-width: 100%">
   <table class="user-table">
     <thead>
       <tr>
-        <th style="text-align: center;">Nama</th>
-        <th style="text-align: center;">Username</th>
-        <th style="text-align: center;">Riwayat Absensi</th>
+        <th style="text-align: center">Nama</th>
+        <th style="text-align: center">Username</th>
+        <th style="text-align: center">Riwayat Absensi</th>
       </tr>
     </thead>
     <tbody>
       {% for user in users %}
       <tr>
-        <td style="text-align: center;">{{ user.first_name }}</td>
-        <td style="text-align: center;">{{ user.username }}</td>
-        <td style="text-align: center;">
+        <td style="text-align: center">{{ user.first_name }}</td>
+        <td style="text-align: center">{{ user.username }}</td>
+        <td style="text-align: center">
           <a href="{% url 'user_attendance' user.id %}" class="btn btn-check">
             🔍 Cek Absensi
           </a>
@@ -33,16 +31,28 @@
   </table>
 </div>
 
-<!-- Tombol Navigasi Bawah -->
-<div class="button-row" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px;">
-  <a href="{% url 'manage_users' %}" class="btn btn-manage">
-    👤 Kelola User
-  </a>
+<div
+  class="button-row"
+  style="
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 30px;
+  "
+>
+  <a href="{% url 'manage_users' %}" class="btn btn-manage"> 👤 Kelola User </a>
   <a href="{% url 'report_absen' %}" class="btn btn-manage">
     📊 Report Absen
   </a>
-  <a href="{% url 'kelola_cuti' %}" class="btn btn-manage">
-    🗓️ Kelola Cuti & Lembur
+  <a href="{% url 'kelola_cuti' %}" class="btn btn-manage position-relative">
+    🗓️ Kelola Cuti & Lembur {% if pending_requests > 0 %}
+    <span
+      class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+    >
+      {{ pending_requests }}
+    </span>
+    {% endif %}
   </a>
 </div>
 <h3 class="mb-3 mt-4">Tambah Hari Libur</h3>
@@ -50,27 +60,109 @@
   {% csrf_token %}
   <div class="form-group mb-3">
     <label for="tanggal">Tanggal:</label>
-    <input type="date" class="form-control" id="tanggal" name="tanggal" required>
+    <input
+      type="date"
+      class="form-control"
+      id="tanggal"
+      name="tanggal"
+      required
+    />
   </div>
 
   <div class="form-group mb-3">
     <label for="keterangan">Keterangan:</label>
-    <input type="text" class="form-control" id="keterangan" name="keterangan" placeholder="Contoh: Hari Kemerdekaan"
-      required>
+    <input
+      type="text"
+      class="form-control"
+      id="keterangan"
+      name="keterangan"
+      placeholder="Contoh: Hari Kemerdekaan"
+      required
+    />
   </div>
 
   <button type="submit" class="btn btn-primary">Simpan</button>
 </form>
 
-<hr>
+<hr />
+<form
+  method="post"
+  action="{% url 'fetch_libur_api' %}"
+  style="text-align: center; margin-bottom: 20px"
+>
+  {% csrf_token %}
+  <button type="submit" class="btn btn-manage">
+    🔄 Import Hari Libur dari API
+  </button>
+</form>
 
-<h4>Daftar Hari Libur</h4>
-<ul>
-  {% for libur in daftar_libur %}
-  <li>{{ libur.tanggal }} - {{ libur.keterangan }}</li>
-  {% empty %}
-  <li>Belum ada hari libur yang tercatat.</li>
-  {% endfor %}
-</ul>
+<h4 class="mt-4">Daftar Hari Libur</h4>
+<table class="user-table" style="margin-top: 10px">
+  <thead>
+    <tr>
+      <th style="text-align: center">Tanggal</th>
+      <th style="text-align: center">Keterangan</th>
+      <th style="text-align: center">Aksi</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for libur in daftar_libur %}
+    <tr>
+      <td style="text-align: center">{{ libur.tanggal }}</td>
+      <td style="text-align: center">{{ libur.keterangan }}</td>
+      <td style="text-align: center">
+        <form
+          action="{% url 'delete_libur' libur.pk %}"
+          method="post"
+          onsubmit="confirmDelete(this);"
+        >
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger btn-sm">🗑️ Hapus</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr>
+      <td colspan="3" style="text-align: center">
+        Belum ada hari libur yang tercatat.
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+  function confirmDelete(form) {
+    event.preventDefault();
 
-{% endblock %}
+    const isDark = document.documentElement.dataset.bsTheme === "dark";
+
+    Swal.fire({
+      title: "Yakin ingin menghapus?",
+      text: "Data hari libur ini akan dihapus permanen!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#dc3545", 
+      cancelButtonColor: "#3085d6", 
+      confirmButtonText: "Ya, hapus!",
+      cancelButtonText: "Batal",
+      background: isDark ? "#fff" : "#1e1e1e",
+      color: isDark ? "#111" : "#f1f1f1",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        form.submit();
+      }
+    });
+  }
+</script>
+{% if messages %}
+<script>
+  Swal.fire({
+    icon: "success",
+    title: "Sukses!",
+    text: "{{ messages.0 }}",
+    timer: 2000,
+    showConfirmButton: false,
+  });
+</script>
+{% endif %} {% endblock %}
