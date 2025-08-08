@@ -54,6 +54,40 @@ Rurb{%endblock %} {% block content %}
     </span>
     {% endif %}
   </a>
+ <!-- Box untuk Export & Import -->
+<div style="background-color:#1f2a40; padding:15px; border-radius:10px; margin-bottom:20px;">
+  <h3 style="color:white; margin-bottom:10px;">Rekap Data Absensi</h3>
+
+  <!-- Form Export -->
+  <form action="{% url 'export_attendance_all' %}" method="get" 
+        style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:15px;">
+    <div>
+      <label style="color:white;">Mulai:</label>
+      <input type="date" name="start_date" class="form-control" required>
+    </div>
+    <div>
+      <label style="color:white;">Sampai:</label>
+      <input type="date" name="end_date" class="form-control" required>
+    </div>
+    <div>
+      <button type="submit" class="btn btn-warning">📤 Export Semua Data</button>
+    </div>
+  </form>
+
+  <!-- Form Import -->
+  <form action="{% url 'import_attendance_excel' %}" method="post" enctype="multipart/form-data" 
+        style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+    {% csrf_token %}
+    <div>
+      <label style="color:white;">Import File Excel:</label>
+      <input type="file" name="file" class="form-control" accept=".xlsx" required>
+    </div>
+    <div>
+      <button type="submit" class="btn btn-success">📥 Import Data Absensi</button>
+    </div>
+  </form>
+</div>
+
 </div>
 <h3 class="mb-3 mt-4">Tambah Hari Libur</h3>
 <form method="post" action="{% url 'tambah_libur' %}">

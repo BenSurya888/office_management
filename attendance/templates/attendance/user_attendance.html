@@ -15,7 +15,25 @@
     </select>
   </form>
 </div>
-
+<!-- Form Export Data User -->
+<div style="margin:15px 0; padding:10px; background-color:#1f2a40; border-radius:8px;">
+  <form action="{% url 'export_attendance_user' user.id %}" method="get" 
+        style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:flex-start;">
+    <div>
+      <label style="color:white; font-weight:bold;">Mulai:</label>
+      <input type="date" name="start_date" class="form-control" required>
+    </div>
+    <div>
+      <label style="color:white; font-weight:bold;">Sampai:</label>
+      <input type="date" name="end_date" class="form-control" required>
+    </div>
+    <div style="align-self:flex-end;">
+      <button type="submit" class="btn btn-warning">
+        📤 Rekap Data {{ user.first_name }} {{ user.last_name }}
+      </button>
+    </div>
+  </form>
+</div>
 
 <div class="attendance-list">
   {% for date, times in attendance_data %}

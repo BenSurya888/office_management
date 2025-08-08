@@ -16,10 +16,287 @@ from django.utils import timezone
 from datetime import time, timedelta
 from collections import defaultdict
 from .models import LoginAttempt
-
-
+import openpyxl
+from openpyxl.styles import Font
+from django.http import HttpResponse
+from django.utils.dateparse import parse_date
+from io import BytesIO
+from django.core.files.uploadedfile import InMemoryUploadedFile
 def is_hr(user):
     return user.is_staff
+
+@login_required
+@user_passes_test(is_hr)
+def export_attendance_all(request):
+    Attendance = apps.get_model("attendance", "Attendance")
+    LeaveRequest = apps.get_model("attendance", "LeaveRequest")
+    User = apps.get_model("auth", "User")
+
+    # Ambil tanggal dari GET
+    start_date_str = request.GET.get("start_date")
+    end_date_str = request.GET.get("end_date")
+    today = timezone.localdate()
+
+    if start_date_str and end_date_str:
+        start_date = parse_date(start_date_str)
+        end_date = parse_date(end_date_str)
+    else:
+        start_date = today.replace(day=1)
+        end_date = today
+
+    users = User.objects.filter(is_superuser=False, is_staff=False)
+    wb = openpyxl.Workbook()
+
+    # === Sheet 1: Detail Absensi ===
+    ws1 = wb.active
+    ws1.title = "Detail Absensi"
+    ws1.append(["Nama", "Username", "Tanggal", "Check In", "Check Out", "Status"])
+    for cell in ws1[1]:
+        cell.font = Font(bold=True)
+
+    for user in users:
+        dates = Attendance.objects.filter(
+            user=user, success=True,
+            timestamp__date__range=(start_date, end_date)
+        ).order_by("timestamp")
+
+        by_date = {}
+        for record in dates:
+            local_dt = timezone.localtime(record.timestamp)
+            date = local_dt.date()
+            if date not in by_date:
+                by_date[date] = {"IN": None, "OUT": None}
+            if record.check_type == "IN":
+                if not by_date[date]["IN"] or local_dt.time() < by_date[date]["IN"]:
+                    by_date[date]["IN"] = local_dt.time()
+            elif record.check_type == "OUT":
+                if not by_date[date]["OUT"] or local_dt.time() > by_date[date]["OUT"]:
+                    by_date[date]["OUT"] = local_dt.time()
+
+        for date, times in by_date.items():
+            status = "Hadir" if times["IN"] or times["OUT"] else "Alpha"
+            ws1.append([
+                user.first_name,
+                user.username,
+                date.strftime("%Y-%m-%d"),
+                times["IN"].strftime("%H:%M") if times["IN"] else "-",
+                times["OUT"].strftime("%H:%M") if times["OUT"] else "-",
+                status
+            ])
+
+    # === Sheet 2: Rekap ===
+    ws2 = wb.create_sheet(title="Rekap")
+    ws2.append(["Nama", "Total Hari Kerja", "Hadir", "Alpha", "Cuti", "Lembur"])
+    for cell in ws2[1]:
+        cell.font = Font(bold=True)
+
+    total_days = [
+        (start_date + timedelta(days=i))
+        for i in range((end_date - start_date).days + 1)
+        if (start_date + timedelta(days=i)).weekday() < 5
+    ]
+
+    for user in users:
+        hadir_count = Attendance.objects.filter(
+            user=user, check_type="IN", success=True,
+            timestamp__date__range=(start_date, end_date)
+        ).count()
+        alpha_count = len(total_days) - hadir_count
+
+        cuti_count = LeaveRequest.objects.filter(
+            user=user, leave_type="cuti", status="approved",
+            start_date__lte=end_date, end_date__gte=start_date
+        ).count()
+        lembur_count = LeaveRequest.objects.filter(
+            user=user, leave_type="lembur", status="approved",
+            start_date__lte=end_date, end_date__gte=start_date
+        ).count()
+
+        ws2.append([
+            user.first_name,
+            len(total_days),
+            hadir_count,
+            alpha_count,
+            cuti_count,
+            lembur_count
+        ])
+
+    # === Sheet 3: Riwayat Cuti & Lembur ===
+    ws3 = wb.create_sheet(title="Cuti & Lembur")
+    ws3.append(["Nama", "Jenis", "Tanggal", "Jam", "Alasan", "Status"])
+    for cell in ws3[1]:
+        cell.font = Font(bold=True)
+
+    for req in LeaveRequest.objects.filter(
+        start_date__lte=end_date, end_date__gte=start_date
+    ).order_by("start_date"):
+        jam = "-"
+        if req.leave_type == "lembur":
+            jam = f"{req.start_time} - {req.end_time}"
+        ws3.append([
+            req.user.first_name,
+            req.get_leave_type_display(),
+            f"{req.start_date} - {req.end_date}",
+            jam,
+            req.reason,
+            req.get_status_display()
+        ])
+
+    # Output file
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    response["Content-Disposition"] = 'attachment; filename="rekap_absensi.xlsx"'
+    wb.save(response)
+    return response
+
+@login_required
+@user_passes_test(is_hr)
+def export_attendance_user(request, user_id):
+    Attendance = apps.get_model("attendance", "Attendance")
+    LeaveRequest = apps.get_model("attendance", "LeaveRequest")
+    User = apps.get_model("auth", "User")
+
+    # Ambil tanggal dari GET
+    start_date_str = request.GET.get("start_date")
+    end_date_str = request.GET.get("end_date")
+    today = timezone.localdate()
+
+    if start_date_str and end_date_str:
+        start_date = parse_date(start_date_str)
+        end_date = parse_date(end_date_str)
+    else:
+        start_date = today.replace(day=1)
+        end_date = today
+
+    user = get_object_or_404(User, pk=user_id, is_superuser=False, is_staff=False)
+    wb = openpyxl.Workbook()
+
+    # === Sheet 1: Detail Absensi ===
+    ws1 = wb.active
+    ws1.title = "Detail Absensi"
+    ws1.append(["Tanggal", "Check In", "Check Out", "Status"])
+    for cell in ws1[1]:
+        cell.font = Font(bold=True)
+
+    records = Attendance.objects.filter(
+        user=user, success=True,
+        timestamp__date__range=(start_date, end_date)
+    ).order_by("timestamp")
+
+    by_date = {}
+    for record in records:
+        local_dt = timezone.localtime(record.timestamp)
+        date = local_dt.date()
+        if date not in by_date:
+            by_date[date] = {"IN": None, "OUT": None}
+        if record.check_type == "IN":
+            if not by_date[date]["IN"] or local_dt.time() < by_date[date]["IN"]:
+                by_date[date]["IN"] = local_dt.time()
+        elif record.check_type == "OUT":
+            if not by_date[date]["OUT"] or local_dt.time() > by_date[date]["OUT"]:
+                by_date[date]["OUT"] = local_dt.time()
+
+    for date, times in by_date.items():
+        status = "Hadir" if times["IN"] or times["OUT"] else "Alpha"
+        ws1.append([
+            date.strftime("%Y-%m-%d"),
+            times["IN"].strftime("%H:%M") if times["IN"] else "-",
+            times["OUT"].strftime("%H:%M") if times["OUT"] else "-",
+            status
+        ])
+
+    # === Sheet 2: Rekap ===
+    ws2 = wb.create_sheet(title="Rekap")
+    ws2.append(["Total Hari Kerja", "Hadir", "Alpha", "Cuti", "Lembur"])
+    for cell in ws2[1]:
+        cell.font = Font(bold=True)
+
+    total_days = [
+        (start_date + timedelta(days=i))
+        for i in range((end_date - start_date).days + 1)
+        if (start_date + timedelta(days=i)).weekday() < 5
+    ]
+    hadir_count = Attendance.objects.filter(
+        user=user, check_type="IN", success=True,
+        timestamp__date__range=(start_date, end_date)
+    ).count()
+    alpha_count = len(total_days) - hadir_count
+    cuti_count = LeaveRequest.objects.filter(
+        user=user, leave_type="cuti", status="approved",
+        start_date__lte=end_date, end_date__gte=start_date
+    ).count()
+    lembur_count = LeaveRequest.objects.filter(
+        user=user, leave_type="lembur", status="approved",
+        start_date__lte=end_date, end_date__gte=start_date
+    ).count()
+    ws2.append([len(total_days), hadir_count, alpha_count, cuti_count, lembur_count])
+
+    # === Sheet 3: Riwayat Cuti & Lembur ===
+    ws3 = wb.create_sheet(title="Cuti & Lembur")
+    ws3.append(["Jenis", "Tanggal", "Jam", "Alasan", "Status"])
+    for cell in ws3[1]:
+        cell.font = Font(bold=True)
+
+    for req in LeaveRequest.objects.filter(
+        user=user,
+        start_date__lte=end_date, end_date__gte=start_date
+    ).order_by("start_date"):
+        jam = "-"
+        if req.leave_type == "lembur":
+            jam = f"{req.start_time} - {req.end_time}"
+        ws3.append([
+            req.get_leave_type_display(),
+            f"{req.start_date} - {req.end_date}",
+            jam,
+            req.reason,
+            req.get_status_display()
+        ])
+
+    # Output
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    filename = f"rekap_absensi_{user.username}.xlsx"
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    wb.save(response)
+    return response
+
+@login_required
+@user_passes_test(is_hr)
+def import_attendance_excel(request):
+    if request.method == "POST" and request.FILES.get("file"):
+        Attendance = apps.get_model("attendance", "Attendance")
+        User = apps.get_model("auth", "User")
+        file = request.FILES["file"]
+        wb = openpyxl.load_workbook(file)
+        ws = wb.active
+
+        imported = 0
+        for row in ws.iter_rows(min_row=2, values_only=True):
+            username, date_str, check_in, check_out = row[:4]
+            user = User.objects.filter(username=username).first()
+            if not user:
+                continue
+            date = parse_date(str(date_str))
+            if check_in and check_in != "-":
+                Attendance.objects.get_or_create(
+                    user=user,
+                    check_type="IN",
+                    timestamp=timezone.make_aware(datetime.combine(date, datetime.strptime(check_in, "%H:%M").time())),
+                    defaults={"success": True}
+                )
+            if check_out and check_out != "-":
+                Attendance.objects.get_or_create(
+                    user=user,
+                    check_type="OUT",
+                    timestamp=timezone.make_aware(datetime.combine(date, datetime.strptime(check_out, "%H:%M").time())),
+                    defaults={"success": True}
+                )
+            imported += 1
+
+        messages.success(request, f"Berhasil import {imported} data absensi.")
+    return redirect("hr_dashboard")
 
 @login_required
 @user_passes_test(lambda u: u.is_staff)
@@ -329,7 +606,7 @@ def check_in(request):
     if existing:
         messages.warning(request, "Kamu sudah Check In hari ini.")
     else:
-        Attendance.objects.create(user=request.user, check_type="IN", success=True)
+        Attendance.objects.create(user=request.user, check_type="IN",timestamp=timezone.now(), success=True)
         messages.success(request, "Check In berhasil!")
 
     return redirect("dashboard")
@@ -359,7 +636,7 @@ def check_out(request):
     elif check_out_record:
         messages.warning(request, "Kamu sudah Check Out hari ini.")
     else:
-        Attendance.objects.create(user=request.user, check_type="OUT", success=True)
+        Attendance.objects.create(user=request.user, check_type="OUT",timestamp=timezone.now(), success=True)
         messages.success(request, "Check Out berhasil!")
 
     return redirect("dashboard")
